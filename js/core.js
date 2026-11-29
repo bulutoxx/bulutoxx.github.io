@@ -2649,7 +2649,7 @@ function showSport(s){
 (function mountSportSwitch(){
   // Futbol bülteninin üstüne de seçici ekle
   const head=document.querySelector("#v-bulten .bt-head");
-  if(head && !head.querySelector(".sport-sw")){ const sw=document.createElement("div"); sw.className="sport-sw"; sw.setAttribute("role","tablist");
+  if(head && !head.querySelector(".sport-sw")){ const sw=document.createElement("div"); sw.className="sport-sw"; sw.setAttribute("role","group"); sw.setAttribute("aria-label","Spor");
     sw.innerHTML=`<button type="button" data-s="fb" aria-pressed="true">⚽ Futbol</button><button type="button" data-s="bk" aria-pressed="false">🏀 Basketbol</button>`; head.prepend(sw); }
   document.querySelectorAll(".sport-sw button").forEach(b=>b.onclick=()=>{ if(SPORT.get()!==b.dataset.s||$("v-"+(b.dataset.s==="bk"?"basket":"bulten")).hidden){ buzz(8); showSport(b.dataset.s); } });
   document.querySelectorAll(".sport-sw button").forEach(b=>b.setAttribute("aria-pressed", b.dataset.s===SPORT.get()));
