@@ -1,8 +1,8 @@
 {
  "v": 1,
  "sayac": {
-  "futbol-2026": 112,
-  "basket-2026": 40
+  "futbol-2026": 113,
+  "basket-2026": 41
  },
  "kayitlar": [
   {
@@ -15942,9 +15942,206 @@
    "karar": "ret",
    "neden": "seçim diliminde iyileşme yok; sınama alt sınırı ≤ 0 (α=0.0000)",
    "servet_sonra": 1e-08
+  },
+  {
+   "tarih": "2026-12-01",
+   "anahtar": "bk_olcek:0.9",
+   "tur": "bk_olcek",
+   "alan": "basket",
+   "aciklama": "basket favori olasılığı az güvenli → σ ölçeği 1.0 → 0.9",
+   "sinyal": {
+    "n": 3682,
+    "tutan": 2769,
+    "beklenen": 2695.16,
+    "z": 2.92,
+    "kaynak": "bk_predlog (kilitli basket tahmini)"
+   },
+   "deger": 0.9,
+   "uygulandi": false,
+   "kaynak": "surekli-deney",
+   "olcut": "log-kaybı iyileşmesi (tüm maçlar)",
+   "alfa": 0.0231,
+   "alfa_ham": 0.023135566666666666,
+   "deneme_no": 41,
+   "test_yapildi": true,
+   "istatistik_gecti": true,
+   "secim": {
+    "gun": [
+     "2026-01-01",
+     "2026-07-31"
+    ],
+    "fark": -0.0001,
+    "taban": {
+     "n": 168,
+     "tutan": 121,
+     "isabet": 0.7202,
+     "beklenen": 115.94,
+     "brier": 0.1616
+    },
+    "aday": {
+     "n": 170,
+     "tutan": 119,
+     "isabet": 0.7,
+     "beklenen": 121.17,
+     "brier": 0.1563
+    }
+   },
+   "sinama": {
+    "gun": [
+     "2026-08-01",
+     "2026-11-30"
+    ],
+    "fark": 0.0027,
+    "alt_sinir": 0.0007,
+    "bootstrap_B": 2000,
+    "taban": {
+     "n": 81,
+     "tutan": 62,
+     "isabet": 0.7654,
+     "beklenen": 54.52,
+     "brier": 0.1604
+    },
+    "aday": {
+     "n": 82,
+     "tutan": 61,
+     "isabet": 0.7439,
+     "beklenen": 56.18,
+     "brier": 0.1588
+    },
+    "bacak_taban": {
+     "n": 210,
+     "tutan": 188,
+     "isabet": 0.8952,
+     "beklenen": 178.14,
+     "brier": 0.0919
+    },
+    "bacak_aday": {
+     "n": 216,
+     "tutan": 192,
+     "isabet": 0.8889,
+     "beklenen": 185.16,
+     "brier": 0.0934
+    }
+   },
+   "koruma": {},
+   "servet_sonra": 0.1194067,
+   "sure_sn": 3.9,
+   "karar": "ret",
+   "neden": "seçim diliminde iyileşme yok"
+  },
+  {
+   "tarih": "2026-12-01",
+   "anahtar": "esik:fb_deger:p_min:0.42",
+   "tur": "esik",
+   "alan": "futbol",
+   "aciklama": "keşif: fb_deger p_min 0.4 → 0.42",
+   "sinyal": {
+    "kaynak": "keşif (sinyal yok)"
+   },
+   "deger": 0.42,
+   "uygulandi": false,
+   "kaynak": "surekli-deney",
+   "olcut": "kupon isabet oranı farkı",
+   "alfa": 0.0,
+   "alfa_ham": 5e-10,
+   "deneme_no": 113,
+   "test_yapildi": true,
+   "istatistik_gecti": false,
+   "secim": {
+    "gun": [
+     "2026-01-01",
+     "2026-08-27"
+    ],
+    "fark": 0.0,
+    "taban": {
+     "n": 141,
+     "tutan": 36,
+     "isabet": 0.2553,
+     "beklenen": 46.19,
+     "brier": 0.1952
+    },
+    "aday": {
+     "n": 141,
+     "tutan": 36,
+     "isabet": 0.2553,
+     "beklenen": 46.36,
+     "brier": 0.1959
+    }
+   },
+   "sinama": {
+    "gun": [
+     "2026-08-28",
+     "2026-11-29"
+    ],
+    "fark": -0.0141,
+    "alt_sinir": -0.0997,
+    "bootstrap_B": 2000,
+    "taban": {
+     "n": 71,
+     "tutan": 24,
+     "isabet": 0.338,
+     "beklenen": 22.7,
+     "brier": 0.2188
+    },
+    "aday": {
+     "n": 71,
+     "tutan": 23,
+     "isabet": 0.3239,
+     "beklenen": 22.87,
+     "brier": 0.2131
+    },
+    "bacak_taban": {
+     "n": 142,
+     "tutan": 84,
+     "isabet": 0.5915,
+     "beklenen": 80.13,
+     "brier": 0.2355
+    },
+    "bacak_aday": {
+     "n": 142,
+     "tutan": 82,
+     "isabet": 0.5775,
+     "beklenen": 80.45,
+     "brier": 0.2352
+    }
+   },
+   "koruma": {
+    "altin_taban": {
+     "n": 36,
+     "tutan": 30,
+     "isabet": 0.8333,
+     "beklenen": 28.98,
+     "brier": 0.1407
+    },
+    "altin_aday": {
+     "n": 36,
+     "tutan": 30,
+     "isabet": 0.8333,
+     "beklenen": 28.98,
+     "brier": 0.1407
+    },
+    "guclu_taban": {
+     "n": 217,
+     "tutan": 172,
+     "isabet": 0.7926,
+     "beklenen": 164.42,
+     "brier": 0.1645
+    },
+    "guclu_aday": {
+     "n": 217,
+     "tutan": 172,
+     "isabet": 0.7926,
+     "beklenen": 164.42,
+     "brier": 0.1645
+    }
+   },
+   "servet_sonra": 1e-08,
+   "sure_sn": 6.8,
+   "karar": "ret",
+   "neden": "seçim diliminde iyileşme yok; sınama alt sınırı ≤ 0 (α=0.0000)"
   }
  ],
- "guncelleme": "2026-11-30T18:40Z",
+ "guncelleme": "2026-11-30T23:32Z",
  "kurallar": {
   "gecelik_aday": 3,
   "secim_sinama": "günler 2/3 seçim, 1/3 sınama (ileriye dönük sanal oynatma, bu yılın maçları)",
@@ -15966,13 +16163,13 @@
  "alfa_yatirimi": {
   "futbol-2026": {
    "servet": 1e-08,
-   "test": 106,
+   "test": 107,
    "kesif_kabul": 0
   },
   "basket-2026": {
-   "servet": 0.0694067,
-   "test": 7,
-   "kesif_kabul": 1
+   "servet": 0.1194067,
+   "test": 8,
+   "kesif_kabul": 2
   },
   "bk_piyasa-2026": {
    "servet": 1.46127669,
