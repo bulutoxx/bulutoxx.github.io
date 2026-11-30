@@ -1,6 +1,6 @@
 {
  "surum": "2026-10-28.1",
- "guncelleme": "2026-11-30 08:05",
+ "guncelleme": "2026-11-30 10:46",
  "aciklama": "Basket piyasa karnesi: kilitli model tahmini ile maç öncesi son piyasa oranı (marjı Shin ile ayrılmış) aynı maçlarda. Harman = Benter iki aşama (lig grubu, zaman sıralı ağırlık). Çapalı = model fark/toplamının handikap ve alt/üst çizgisine çekilmesi. GA: gün blokları bootstrap %95. Üretime yalnız OXXai kapısı + gölge sonrası girer.",
  "kurallar": {
   "kapi": "n ≥ 150, gün ≥ 20, ΔLL GA üst < 0, ΔBrier < 0, isabet düşmez",
@@ -471,6 +471,13 @@
   }
  },
  "agirlik": {
+  "kolej": {
+   "a": 0.1878,
+   "b": 0.8609,
+   "w_m": 0.965,
+   "w_t": 0.9497,
+   "n_ogrenme": 1484
+  },
   "pro": {
    "a": 0.2143,
    "b": 0.7495,
@@ -484,13 +491,6 @@
    "w_m": 0.3978,
    "w_t": 1.0,
    "n_ogrenme": 114
-  },
-  "kolej": {
-   "a": 0.1878,
-   "b": 0.8609,
-   "w_m": 0.965,
-   "w_t": 0.9497,
-   "n_ogrenme": 1484
   }
  },
  "uretimde": {
@@ -604,20 +604,20 @@
  "kapsam": {
   "nba": {
    "kilitli": 324,
-   "oranli": 289,
+   "oranli": 290,
    "sonuclu_oranli": 279,
-   "iddaa_ms": 222,
-   "iddaa_hnd": 202,
-   "iddaa_au": 222,
-   "espn": 289
+   "iddaa_ms": 224,
+   "iddaa_hnd": 204,
+   "iddaa_au": 224,
+   "espn": 290
   },
   "el": {
    "kilitli": 80,
-   "oranli": 59,
+   "oranli": 65,
    "sonuclu_oranli": 59,
-   "iddaa_ms": 59,
-   "iddaa_hnd": 59,
-   "iddaa_au": 59,
+   "iddaa_ms": 65,
+   "iddaa_hnd": 65,
+   "iddaa_au": 65,
    "espn": 0
   },
   "ec": {
@@ -640,11 +640,11 @@
   },
   "nbl": {
    "kilitli": 44,
-   "oranli": 33,
+   "oranli": 35,
    "sonuclu_oranli": 33,
-   "iddaa_ms": 33,
-   "iddaa_hnd": 31,
-   "iddaa_au": 33,
+   "iddaa_ms": 35,
+   "iddaa_hnd": 33,
+   "iddaa_au": 35,
    "espn": 0
   },
   "ncaa": {
@@ -670,6 +670,8 @@
   "Türkiye Kadınlar Basketbol 1. Ligi": 2,
   "G. Kore Güney Kore Kadın Basket Ligi": 1,
   "FIBA Dünya Kup.Avr.Eleme GrupK": 1,
+  "Euroleague": 1,
+  "Uruguay Basketbol Ligi": 1,
   "FIBA Dünya Kup.Avr.Eleme GrupL": 2
  },
  "gunluk": [
