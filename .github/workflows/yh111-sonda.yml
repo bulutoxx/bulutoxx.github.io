@@ -1,0 +1,77 @@
+name: YH-111 sonda (geçici, yalnız dal)
+on:
+  push:
+    branches: [yh111-sonda]
+permissions: { contents: read }
+jobs:
+  s:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: yh111 }
+      - run: pip install numpy==2.1.3 -q
+      - run: |
+          cd scripts && python3 - <<'P'
+          import json, math, random, sys
+          from datetime import date
+          import numpy as np
+          sys.argv = ["x"]
+          import update as U
+          S = json.load(open("../data/season.json", encoding="utf-8"))
+          P = json.load(open("../data/model.json", encoding="utf-8"))["params"]
+          cur = S["ru"]; today = date(2026, 11, 30); log = {}
+          base = [m for m in cur["matches"] if not m.get("espn_ek")]
+          ms, ek = U.espn_tamamla("ru", list(base), {}, today, log)
+          print("TAMAMLA", json.dumps(log, ensure_ascii=False), ek)
+          add = sorted([m for m in ms if m.get("espn_ek")], key=lambda m: m["d"])
+          print("EK", len(add), "ilk", min(m["d"] for m in add), "son", max(m["d"] for m in add),
+                "takim", len({m[k] for m in add for k in "ha"}))
+          ms2, esle, n_ad = U.ad_birlestir(ms, cur.get("ad_esle")); print("AD_BIRLESTIR", n_ad)
+          son = ek["fd_son"]; fdms = [m for m in ms if not m.get("espn_ek")]
+          fA = U.fit(fdms, date.fromisoformat(son), P, iters=30)
+          GRID = [0.1, 0.2, 0.35]
+          def pr(f, m):
+              t = f["t"]
+              if m["h"] not in t or m["a"] not in t: return None
+              (ah, dh), (aa, da) = t[m["h"]], t[m["a"]]
+              lh = f["mu"] * f["gamma"] * ah * da; la = f["mu"] * aa * dh
+              p, pO, _, _ = U.outcome_probs(np.array([lh]), np.array([la]), P["rho"])
+              return (p[0], float(pO[0]))
+          def res(m): return 0 if m["ft"][0] > m["ft"][1] else 1 if m["ft"][0] == m["ft"][1] else 2
+          rows = []; cum = {g: 0.0 for g in GRID}; secim = []
+          weeks = sorted({date.fromisoformat(m["d"]).isocalendar()[:2] for m in add})
+          for k, wk in enumerate(weeks):
+              test = [m for m in add if date.fromisoformat(m["d"]).isocalendar()[:2] == wk]
+              st = min(m["d"] for m in test)
+              tr = [m for m in ms if m["d"] < st]
+              fB = {g: U.fit(tr, date.fromisoformat(st), dict(P, w_ek=g), iters=30) for g in GRID}
+              sel = 0.2 if k < 2 else min(GRID, key=lambda g: (cum[g], abs(g - 0.2)))
+              secim.append(sel)
+              for m in test:
+                  a = pr(fA, m); bb = {g: pr(fB[g], m) for g in GRID}
+                  if a is None or any(v is None for v in bb.values()): continue
+                  r = res(m)
+                  for g in GRID: cum[g] += -math.log(max(bb[g][0][r], 1e-9))
+                  rows.append((m["d"], r, sum(m["ft"]) > 2, [a, bb[sel]], {g: bb[g] for g in GRID}))
+          def ll(i): return np.array([-math.log(max(x[3][i][0][x[1]], 1e-9)) for x in rows])
+          def br(i): return np.array([sum((x[3][i][0][k] - (k == x[1])) ** 2 for k in range(3)) for x in rows])
+          def llo(i): return np.array([-math.log(max(x[3][i][1] if x[2] else 1 - x[3][i][1], 1e-9)) for x in rows])
+          d = ll(1) - ll(0); do = llo(1) - llo(0); db = br(1) - br(0)
+          gun = sorted({x[0] for x in rows}); gi = {g: [i for i, x in enumerate(rows) if x[0] == g] for g in gun}
+          rnd = random.Random(111); bs = []; bso = []
+          for _ in range(2000):
+              idx = [i for g in (rnd.choice(gun) for _ in gun) for i in gi[g]]
+              bs.append(d[idx].mean()); bso.append(do[idx].mean())
+          bs.sort(); bso.sort()
+          h = len(rows) // 2
+          isA = np.mean([np.argmax(x[3][0][0]) == x[1] for x in rows]); isB = np.mean([np.argmax(x[3][1][0]) == x[1] for x in rows])
+          print("SECIM", secim, "son_secim", min(GRID, key=lambda g: (cum[g], abs(g - 0.2))))
+          print("SINAMA n", len(rows), "gun", len(gun), "dLL_1x2 %.4f GA [%.4f, %.4f]" % (d.mean(), bs[50], bs[1949]),
+                "yarilar %.4f / %.4f" % (d[:h].mean(), d[h:].mean()), "dBrier %.4f" % db.mean(),
+                "isabet %.3f -> %.3f" % (isA, isB), "LL_A %.4f LL_B %.4f" % (ll(0).mean(), ll(1).mean()))
+          print("SINAMA 2.5 dLL %.4f GA [%.4f, %.4f]" % (do.mean(), bso[50], bso[1949]))
+          for g in GRID:
+              lg = np.array([-math.log(max(x[4][g][0][x[1]], 1e-9)) for x in rows])
+              print("BILGI sabit w_ek", g, "dLL_1x2 %.4f" % (lg - ll(0)).mean())
+          P
