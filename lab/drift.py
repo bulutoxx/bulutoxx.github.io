@@ -9,7 +9,8 @@ kapanış kilidi varsa onu (pc/mpc, pco/mpco), yoksa açılışı (p/mp, o/mo) k
   • yürüyen 7 gün ortalama Δ (n7)
   • tek yönlü CUSUM: S ← max(0, S + (Δ − μ0)/σ − k); μ0/σ = taban fark (canlı veride ≥300 maç varsa canlı havuz, yoksa geçmiş arşiv).
 Alarm: S > h VE n7 ≥ N7_MIN VE 7 gün ortalaması tabandan kötü. Alarmda o lig-pazarın model ağırlığı a = 0 (oranlı maç: yalnız piyasa;
-oransız maç: topluluk tahmini → Poisson), S sıfırlanır. Düzelme: her gün 7 gün ortalaması tabana dönmüşse (n7 ≥ N7_MIN) a += 0,25;
+oransız maç: topluluk tahmini → Poisson), S sıfırlanır. Düzelme: her gün 7 gün ortalaması tabana dönmüşse (n7 ≥ N7_MIN) a += 0,25
+(YH-112 adayı — az maçlı ligde alarm sonrası son 8 gözlemle düzelme — reddedildi, DUZELME_SON = 0);
 veri yoksa alarmdan 14 gün sonra kademeli döner. Durum her çalışmada tüm canlı veriden baştan yeniden üretilir (deterministik; durum kaybolmaz).
 
 Eşik seçimi (geçmiş arşiv, günde bir kez): motorun geriye dönük testi (her maç yalnız önceki maçlarla) football-data oranlarıyla;
@@ -29,6 +30,7 @@ DATA = os.path.join(ROOT, "data")
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
 CIKTI = os.path.join(DATA, "drift.json")
 N7_MIN, ADIM, VERISIZ_GUN, CANLI_TABAN_MIN, TEMEL_TABAN_MIN = 8, 0.25, 14, 300, 100
+DUZELME_SON = 0   # YH-112 adayı (8 = alarm sonrası son 8 gözlemle düzelme) kapıda kaldı → 0 = üretim kuralı aynen
 KS = (0.05, 0.1, 0.25, 0.5)
 HS = (2, 3, 4, 5, 6, 8, 10, 12, 15, 20)
 VARSAYILAN = {"k": 0.25, "h": 8.0}
@@ -85,8 +87,10 @@ def gecmis_seri(U, season, P):
 
 
 # ------------------------------------------------------------------ tekrar oynatma (deterministik durum)
-def oynat(seri, k, h, mu, sig, son_gun=None, olay=False):
-    """seri: [(lig, gün, pazar, Δ)]. Dönüş: {(lig, pazar): durum}, olaylar, alarm sayısı."""
+def oynat(seri, k, h, mu, sig, son_gun=None, olay=False, duzelme_son=None, iz=None):
+    """seri: [(lig, gün, pazar, Δ)]. Dönüş: {(lig, pazar): durum}, olaylar, alarm sayısı.
+    duzelme_son: None → DUZELME_SON; iz: verilirse {(lig, pazar): {gün: gün sonu a}} doldurulur (lab ölçümü)."""
+    ds_ = DUZELME_SON if duzelme_son is None else duzelme_son
     by = collections.defaultdict(list)
     for lg, d, pz, x in seri: by[(lg, pz)].append((d, x))
     D = {}; olaylar = []; n_alarm = 0
@@ -95,21 +99,24 @@ def oynat(seri, k, h, mu, sig, son_gun=None, olay=False):
         for d, x in L: gunluk[d].append(x)
         g0 = date.fromisoformat(L[0][0]); g1 = date.fromisoformat(son_gun or L[-1][0])
         S, a, son_alarm, w = 0.0, 1.0, None, collections.deque()
+        sonra = collections.deque(maxlen=ds_ or 1)   # alarmdan sonraki son gözlemler (YH-112)
         g = g0
         while g <= g1:
             gs = g.isoformat()
             for x in gunluk.get(gs, ()):
-                S = max(0.0, S + (x - mu[pz]) / sig[pz] - k); w.append((g, x))
+                S = max(0.0, S + (x - mu[pz]) / sig[pz] - k); w.append((g, x)); sonra.append(x)
             while w and (g - w[0][0]).days >= 7: w.popleft()
             n7 = len(w); m7 = sum(x for _, x in w) / n7 if n7 else None
             if S > h and n7 >= N7_MIN and m7 > mu[pz]:
                 n_alarm += 1; S = 0.0; son_alarm = g
                 if olay: olaylar.append({"tarih": gs, "lig": lg, "pazar": pz, "tur": "alarm", "w7": R(m7, 4), "n7": n7})
-                a = 0.0
+                a = 0.0; sonra.clear()
             elif a < 1 and son_alarm and g > son_alarm:
-                if (n7 >= N7_MIN and m7 <= mu[pz]) or (n7 == 0 and (g - son_alarm).days >= VERISIZ_GUN):
+                az = ds_ > 0 and n7 < N7_MIN and len(sonra) >= ds_ and sum(sonra) / len(sonra) <= mu[pz]
+                if (n7 >= N7_MIN and m7 <= mu[pz]) or (n7 == 0 and (g - son_alarm).days >= VERISIZ_GUN) or az:
                     a = min(1.0, a + ADIM)
                     if olay and a >= 1: olaylar.append({"tarih": gs, "lig": lg, "pazar": pz, "tur": "duzeldi"})
+            if iz is not None: iz.setdefault((lg, pz), {})[gs] = a
             g += timedelta(days=1)
         D[(lg, pz)] = {"a": a, "S": round(S, 3), "n7": n7, "w7": R(m7, 4), "son_alarm": son_alarm.isoformat() if son_alarm else None, "n": len(L)}
     return D, olaylar, n_alarm
