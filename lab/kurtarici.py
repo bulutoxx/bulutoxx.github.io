@@ -15,9 +15,12 @@ Kurallar (döngüye girmemesi için sınırlı):
   6) TEKRARLAYAN (YH-102): günde bir çalışan işte 24 saatlik kural hiç tetiklenmez. Son çalışmada hâlâ başarısız ve son 7 günde
      ≥3 farklı günde hata vermiş adım (lab/adim.py hata_gun) "tekrar_alarm" listesinde raporlanır. Yalnız rapor: sinif ve yeniden
      tetikleme kararları değişmez.
+  7) GÜNLÜK NÖBET (YH-113): lab/gunluk_kilit.py GUNLUK'taki günlük işte son yuva + eşik saat geçmiş, yuvadan sonra başarılı /
+     çalışan tur yok ve son 2 sa'te elle tetikleme yoksa bir kez tetiklenir; geç gelen zamanlanmış tur iş akışında atlanır.
   KURTARICI_DENEME=1 ile yalnız rapor eder, hiçbir şey yapmaz ve dosya yazmaz."""
 import glob, json, os, subprocess, sys
 from datetime import datetime, timedelta, timezone
+from gunluk_kilit import GUNLUK, nobet_tetikle   # YH-113
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CIKTI = os.path.join(ROOT, "data", "bekci.json")
@@ -260,6 +263,18 @@ def main():
                     try: gh("workflow", "run", dosya, "--ref", "main", js=False)
                     except Exception as e: eylem[-1]["not"] = str(e)[:120]
                 satir["durum"] = "durmuştu → yeniden başlatıldı"
+
+        # 7) YH-113 günlük nöbet: GitHub günlük zamanlanmış turu saatlerce geciktirir / düşürürse yuva + eşikte bir kez tetikle
+        #    (geç gelen zamanlanmış tur iş akışının kapi işinde lab/gunluk_kilit.py ile atlanır)
+        if dosya in GUNLUK and not calisan and len(eylem) == eylem_oncesi:
+            g_saat, g_dk, g_esik = GUNLUK[dosya]
+            tetikle, neden = nobet_tetikle(runs, simdi, g_saat, g_dk, g_esik)
+            if tetikle:
+                eylem.append({"is": ad, "eylem": f"günlük nöbet: {neden} → başlatıldı"})
+                if not DENEME:
+                    try: gh("workflow", "run", dosya, "--ref", "main", js=False)
+                    except Exception as e: eylem[-1]["not"] = str(e)[:120]
+                satir["durum"] = "zamanlanmış tur gelmedi → başlatıldı"
         run_bilgi[dosya] = {"calisan": bool(calisan), "son_elle": bool(son_elle), "eylem_var": len(eylem) > eylem_oncesi,
                             "bekleme_saati": bekleme_saati, "ad": ad}
         durum.append(satir)
