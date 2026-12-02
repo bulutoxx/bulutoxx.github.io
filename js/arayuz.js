@@ -257,6 +257,16 @@
   const CUPW=/\b(kupasi|kupa|cup|pokal|puchar|copa|coppa|coupe|taca|beker|kup)\b/;
   const SUFX=/\s+(\d+\s*)?(grup|grub|group|eleme|siralama|ana tur|final turu|turu|ilk etap|ikinci etap|playoff|play off)(\s+\w+)?$/;
   const CTRY=Object.keys(CC).filter(k=>!k.endsWith("_")).sort((a,b)=>b.split(" ").length-a.split(" ").length);
+  // v184 (YH-117): bültende olup CC'de karşılığı olmayan ülkeler — YALNIZ İngilizce takma ad üretiminde kullanılır (ctryOf / atlama kuralı aynen;
+  // Türkçe ifadeler A ile birebir). "lebanon premier lig" artık Premier League'e değil Lübnan Premier Lig'e gider.
+  const CC2={lubnan:"lebanon",urdun:"jordan",ozbekistan:"uzbekistan",katar:"qatar",umman:"oman",nikaragua:"nicaragua","birlesik arap emirlikleri":"uae emirates",
+    irak:"iraq",bahreyn:"bahrain",iran:"iran",zambiya:"zambia",ruanda:"rwanda",uganda:"uganda",guatemala:"guatemala",honduras:"honduras",myanmar:"myanmar",kenya:"kenya",
+    nijerya:"nigeria",gana:"ghana",cezayir:"algeria",tunus:"tunisia",kuveyt:"kuwait",suriye:"syria",filistin:"palestine",hindistan:"india",vietnam:"vietnam",malezya:"malaysia",
+    singapur:"singapore",kanada:"canada","kosta rika":"costa rica",panama:"panama","el salvador":"el salvador",jamaika:"jamaica",tanzanya:"tanzania",etiyopya:"ethiopia",
+    "hong kong":"hong kong",kamerun:"cameroon",senegal:"senegal","fildisi sahili":"ivory coast",bangladesh:"bangladesh",tacikistan:"tajikistan",kirgizistan:"kyrgyzstan",
+    turkmenistan:"turkmenistan",moldova:"moldova",belarus:"belarus",luksemburg:"luxembourg",malta:"malta",andorra:"andorra","san marino":"san marino",cebelitarik:"gibraltar"};
+  const CTRY2=Object.keys(CC2).sort((a,b)=>b.split(" ").length-a.split(" ").length);
+  const ctryAl=n=>{ const c=ctryOf(n); if(c) return [c,CC[c]||""]; for(const k of CTRY2) if(n===k||n.startsWith(k+" ")) return [k,CC2[k]]; return [null,""]; };
   const GEN=new Set("lig ligi league liga premier super pro primera division ligue serie profesyonel futbol ulusal national kupa kupasi cup a b c 1 2 3 i ii amator".split(" "));
   const BIG=new Set(["tr1","tr2","en","es","it","de","fr","nl","pt","be","ucl","uel","uecl"]);
   const lgFix=s=>s.replace(/\bligi\b/g,"lig").replace(/\bliga\b/g,"lig").replace(/\bleague\b/g,"lig").replace(/\bsuperliga(en)?\b/g,"super lig");
@@ -275,6 +285,8 @@
         (fam[b]=fam[b]||new Map()).set(lg,s.n); if(full===b) base[b]=lg;
         for(const v of new Set([full,b,lgFix(full),lgFix(b)])) put(v,lg,v===b||v===lgFix(b));
         const c=ctryOf(b), rest=c?b.slice(c.length).trim():"";
+        { const [c2,s2]=ctryAl(b), r2=c2?b.slice(c2.length).trim():"";   // v184 (YH-117): İngilizce ülke adı + "league" yazımı
+          if(c2&&r2&&!CUPW.test(r2)) for(const a of s2.split(" ").filter(Boolean)) for(const r of new Set([r2,lgFix(r2),lgFix(r2).replace(/\blig\b/g,"league")])) if(r.split(" ").some(w=>!GEN.has(w)||w==="lig"||w==="league")) put(a+" "+r,lg,true); }
         if(c&&rest){ const al=(CC[c]||"").split(" ").filter(Boolean);
           for(const a of al) for(const r of new Set([rest,lgFix(rest)])) put(a+" "+r,lg,true);
           if(rest==="kupasi"){ put(c+" kupasi",lg,true); put(c+" cup",lg,true); for(const a of al){ put(a+" cup",lg,true); put(a+" kupasi",lg,true); } }
