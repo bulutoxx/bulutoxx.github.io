@@ -132,6 +132,9 @@ Futbolda tek maçın sonucu doğası gereği belirsizdir; hiçbir model her maç
   alt kümesi, yalnız ölçüm) sonuçları `data/deney/<iş>/`'e yazar; karar işi kapıyı geçeni gölgeye alır (en az 3 gün / 3 ölçüm), kötüleşmezse
   `oxx_ogren.uygula` ile `oxx_ayar.json`'a yazar (14 gün izleme, canlı gölge kupon, `oxx_rollback`). Koruyucu geri alması aktifken uygulama yok.
   Gelişim günlüğüne kısa Türkçe satır (`guardian.gelisim_ekle`).
+- **Otonom geliştirme döngüsü** (zamanlanmış Claude görevi, 2 günde bir): `python3 lab/dongu_durum.py` (salt okunur sağlık + yol haritası özeti,
+  çıkış 2 = kırık) → onarım → en üstteki alınabilir madde (`lab/YOL_HARITASI.md`, kurallar 1–8; yoksa boşta modu: yeni kanıtlı madde) →
+  tur satırı `lab/DONGU_KAYDI.md`'nin en üstüne.
 
 ## 💬 OXXai'nin kendini geliştirmesi (v70)
 
