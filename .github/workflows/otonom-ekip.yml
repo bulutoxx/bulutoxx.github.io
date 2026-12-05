@@ -57,6 +57,8 @@ jobs:
       - name: 🔁 OXXai öğrenme döngüsü (deney kuyruğu → ileriye dönük sanal oynatma → kapı; 14 gün sonra yeniden sınama/geri alma)
         env: { OXX_N: "3", OXX_BUDGET: "300" }
         run: python3 lab/adim.py oxx-ogren -- timeout 420 python lab/oxx_ogren.py
+      - name: 📈 Başarı eğilimi (haftalık / 30 gün karne; yalnız ölçüm, otonom döngü okur)
+        run: python3 lab/adim.py basari-izle --onem bilgi -- python3 lab/basari_izle.py
       - name: 🧹 Veri ve güvenlik denetçisi
         run: python3 lab/adim.py denetci -- python lab/dq.py
       - name: 🎨 Tasarımcı / kalite
@@ -72,4 +74,4 @@ jobs:
           python3 lab/gonder.py -m "Otonom ekip raporu $(date -u +%F)" \
             data/derin data/research.json data/analyst.json data/qa.json data/qa data/changes.json data/rollback.json data/dq.json \
             data/gelisim.json data/bot_kb.json data/bot_coach.json data/bot_tests.json \
-            data/oxx_ayar.json data/deney_kuyrugu.json data/ogrenme_gunlugu.json data/oxx_rollback.json data/clv.json data/saglik
+            data/oxx_ayar.json data/deney_kuyrugu.json data/ogrenme_gunlugu.json data/oxx_rollback.json data/clv.json data/basari_trend.json data/saglik

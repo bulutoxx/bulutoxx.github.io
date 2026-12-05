@@ -13,7 +13,8 @@ Ne yapar (hiçbir dosya yazmaz, hiçbir iş akışı tetiklemez):
      için sınıf: "alinabilir" | "veri_tarihi_geldi" (≈ tarih geçti →
      kapıyı şimdi koş) | "veri_bekliyor" (≈ tarih gelecekte) |
      "kullanici_eylemi". En üstteki alınabilir madde = `siradaki`.
-  4. En büyük YH numarası (yeni madde açılacaksa bir sonrakini kullan).
+  4. Başarı eğilimi (data/basari_trend.json, lab/basari_izle.py): son 30 gün ve yön.
+  5. En büyük YH numarası (yeni madde açılacaksa bir sonrakini kullan).
 
 `gh` yoksa ya da ağ yoksa GitHub bölümleri "bilinmiyor" döner; betik
 hata vermeden çıkar (çıkış kodu 0). Çıkış kodu 2 = kırık bir şey var
@@ -141,6 +142,13 @@ def yol_haritasi(bugun):
     return {"bekleyen": maddeler, "siradaki": siradaki, "yeni_no": f"YH-{en_buyuk + 1}"}
 
 
+def basari():
+    b = oku("data/basari_trend.json", None)
+    if not b:
+        return None
+    return {"guncelleme": b.get("guncelleme"), "son30": b.get("son30"), "fark": b.get("fark"), "yon": b.get("yon")}
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--saat", type=float, default=52, help="sağlık penceresi (varsayılan 52 sa = 2 gün + pay)")
@@ -189,6 +197,7 @@ def main():
         "at": {"akislar": at_akis, "at_kaynak_dondu": atk.get("at_kaynak_dondu")},
         "diger_kapali_akislar": kapali,
         "yol_haritasi": yol_haritasi(bugun),
+        "basari": basari(),
     }
     t = r["turlar"]
     kirik = bool(
@@ -216,6 +225,14 @@ def main():
         print(f"At: {r['at']['akislar']} · at_kaynak_dondu {r['at']['at_kaynak_dondu']}")
         if kapali:
             print(f"Diğer kapalı iş akışları: {', '.join(kapali)}")
+        bs = r["basari"]
+        if bs:
+            f30, b30 = (bs["son30"] or {}).get("futbol", {}), (bs["son30"] or {}).get("basket", {})
+            print(f"Başarı (son 30 gün, {bs['guncelleme']}): futbol n {f30.get('n')} isabet {f30.get('isabet')} LL {f30.get('ll')} "
+                  f"piyasaya göre ΔLL {f30.get('piyasa_fark_ll')} · basket n {b30.get('n')} isabet {b30.get('isabet')} MAE {b30.get('mae')}")
+            print(f"  Yön (önceki 30 güne göre): {bs['yon']}")
+        else:
+            print("Başarı: data/basari_trend.json yok (python3 lab/basari_izle.py)")
         yh = r["yol_haritasi"] or {}
         for x in yh.get("bekleyen", []):
             print(f"  · {x['no']} [{x['sinif']}{' ≈ ' + x['tarih'] if x['tarih'] else ''}] {x['baslik'][len(x['no']):][:90]}")

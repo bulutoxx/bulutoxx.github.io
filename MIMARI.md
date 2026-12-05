@@ -109,6 +109,7 @@ Futbolda tek maçın sonucu doğası gereği belirsizdir; hiçbir model her maç
 | oxx_karne.json | OXXai kupon robotu | Uygulama, öğrenme döngüsü | Strateji başına kupon/bacak isabeti, beklenen, kalibrasyon, son 7/30 gün, seri (canlı ve geriye dönük ayrı) |
 | oxx_ayar.json, deney_kuyrugu.json, ogrenme_gunlugu.json, oxx_rollback.json | OXXai öğrenme döngüsü (`lab/oxx_ogren.py`, otonom-ekip) | OXXai kupon robotu, uygulama | Sinyal → deney adayı → ileriye dönük sanal oynatma + alfa yatırımı kapısı (mFDR ≤ 0,05) → yalnız OXXai strateji ayarı; 14 gün sonra yeniden sınama / geri alma |
 | saglik/<iş akışı>.json | Her iş akışı adımı (`lab/adim.py`) | Kurtarıcı | Adım çıkış kodu, süre, tur/hata sayısı (çalışma kimliğiyle); `imza` = durum özeti |
+| basari_trend.json | Başarı eğilimi (`lab/basari_izle.py`, otonom-ekip) | Otonom döngü (`lab/dongu_durum.py`), takip özeti | Kilitli kayıtlardan haftalık (12 hafta) ve son 30 / önceki 30 gün: futbol gösterilen 1X2 isabet / LL / Brier / piyasaya göre ΔLL, basket kazanan isabeti / skor farkı MAE; `yon` alan başına iyileşiyor / geriliyor / durağan. Yalnız ölçüm |
 | saglik.json | Kurtarıcı (`lab/kurtarici.py`) | Uygulama (isteğe bağlı), insan | Sağlık özeti: başarısız adımlar, ana dosyaların tazeliği (fixtures, model, daily, predlog, health, bugünkü at canlı), kalite alarmları (qa*.json), `sorunlar` |
 | deney/<iş>/<zaman>.json, deney/golge.json, deney/durum.json | Sürekli deney (`lab/surekli_deney.py`, surekli-deney.yml) | Sürekli deney karar işi, OXXai öğrenme döngüsü | Her 3 saatte bir deney sonuçları (son 7 gün), gölge ölçümdeki adaylar, işlenen dosyalar |
 | tazeveri.json | Motor (`scripts/tazeveri.py`, update.py içinde) | Taze veri kapısı | Gölge kayıt: maç başına açılış/son oran (o0/o1, u0/u1), temel (sunulan) tahmin b/bo, model yolu pm/pmo, kadro özeti kd, kadro / oran hareketi / karışım ayarlı gölge tahminler g, yayında uygulanan adaylar s, sonuç r (120 gün; yalnız türetilmiş) |
@@ -132,7 +133,7 @@ Futbolda tek maçın sonucu doğası gereği belirsizdir; hiçbir model her maç
   alt kümesi, yalnız ölçüm) sonuçları `data/deney/<iş>/`'e yazar; karar işi kapıyı geçeni gölgeye alır (en az 3 gün / 3 ölçüm), kötüleşmezse
   `oxx_ogren.uygula` ile `oxx_ayar.json`'a yazar (14 gün izleme, canlı gölge kupon, `oxx_rollback`). Koruyucu geri alması aktifken uygulama yok.
   Gelişim günlüğüne kısa Türkçe satır (`guardian.gelisim_ekle`).
-- **Otonom geliştirme döngüsü** (zamanlanmış Claude görevi, 2 günde bir): `python3 lab/dongu_durum.py` (salt okunur sağlık + yol haritası özeti,
+- **Otonom geliştirme döngüsü** (zamanlanmış Claude görevi, bulutta 6 saatte bir; ilerleme özeti ayrı takip görevinden 2 günde bir): `python3 lab/dongu_durum.py` (salt okunur sağlık + yol haritası özeti,
   çıkış 2 = kırık) → onarım → en üstteki alınabilir madde (`lab/YOL_HARITASI.md`, kurallar 1–8; yoksa boşta modu: yeni kanıtlı madde) →
   tur satırı `lab/DONGU_KAYDI.md`'nin en üstüne.
 

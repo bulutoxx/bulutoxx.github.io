@@ -6,6 +6,7 @@ Durum özeti tek komutla: `python3 lab/dongu_durum.py` (salt okunur; çıkış 2
 
 ## Kayıtlar
 
+- 2026-12-05 18:25 UTC · v2026-12-02.183 · sağlık temiz · döngü yükseltmesi 2: `lab/basari_izle.py` → `data/basari_trend.json` (otonom-ekip adımı), `dongu_durum.py` başarı bölümü; döngü bulutta 6 saatte bir, kullanıcı özeti 2 günde bir · başarı son 30 gün: futbol isabet %51,6 (önceki %54,0, lig karışımı) ama piyasaya göre ΔLL −0,0017 (önceki +0,0047) → beceri iyileşiyor; basket isabet %74,4, MAE 13,7 (önceki 20,1) · sıradaki: boşta modu (YH-118)
 - 2026-12-05 18:15 UTC · v2026-12-02.183 · sağlık temiz (52 sa: 244 tur, başarısız 0; saglik.json alarm 0; qa_yayin hata 0) · alınabilir madde yok (YH-114 ≈ 12-09, YH-104 / YH-110 ≈ 12-12) · döngü altyapısı yükseltildi: `lab/dongu_durum.py`, bu kayıt dosyası, çalışma sıklığı 2 günde bir · sıradaki: boşta modu (yeni madde YH-118) ya da 12-09'da YH-114
 
 ## Önceki dönem (YH-44 durum satırından taşındı, 2026-11-05 → 2026-12-05)
