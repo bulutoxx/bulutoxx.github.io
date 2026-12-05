@@ -1,12 +1,12 @@
 {
  "v": 1,
- "tekli": 0.8,
+ "tekli": 0.85,
  "kombine": 0.75,
  "aday": 0.8,
  "dkmax": 75.0,
  "baslangic": "2026-12-03T05:14Z",
  "bitis": "2026-12-05T05:14Z",
- "durum": "deneme",
+ "durum": "geri_alindi",
  "onceki": {
   "tekli": 0.85,
   "kombine": 0.75
@@ -147,7 +147,24 @@
  "olcum_zaman": "2026-12-05T00:14Z",
  "kapi": {
   "kural": "deneme bitişinden ≥ 3 sa sonra: deneme dönemindeki altın seçimleri (tekli ilk görünüş, kombine benzersiz) — toplam n < 10 → yetersiz; n ≥ 10 olan türde Wilson %95 alt sınırı < eşik − 0.05 → başarısız; ikisinde de geri alınır",
-  "karar": null
+  "karar": "basarisiz",
+  "zaman": "2026-12-05T09:05Z",
+  "deneme": {
+   "tekli": {
+    "esik": 0.8,
+    "n": 16,
+    "tuttu": 15,
+    "gercek": 0.9375,
+    "wilson_alt": 0.7167
+   },
+   "kombine": {
+    "esik": 0.75,
+    "n": 0,
+    "tuttu": 0,
+    "gercek": null,
+    "wilson_alt": null
+   }
+  }
  },
  "isaret": {
   "esik": 0.85,
@@ -171,11 +188,11 @@
    }
   },
   "olcum": {
-   "n": 192,
-   "tuttu": 168,
-   "gercek": 0.875,
-   "wilson_alt": 0.8207,
-   "ort_p": 0.943,
+   "n": 193,
+   "tuttu": 169,
+   "gercek": 0.8756,
+   "wilson_alt": 0.8216,
+   "ort_p": 0.9432,
    "deneme": {
     "n": 20,
     "tuttu": 19,
@@ -183,7 +200,7 @@
     "wilson_alt": 0.7639,
     "ort_p": 0.9525
    },
-   "zaman": "2026-12-05T07:25Z"
+   "zaman": "2026-12-05T09:05Z"
   },
   "gecmis": [
    {
@@ -217,5 +234,9 @@
     "ort_p": 0.9525
    }
   ]
+ },
+ "denenen": {
+  "tekli": 0.8,
+  "kombine": 0.75
  }
 }
