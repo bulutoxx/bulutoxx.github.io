@@ -1,5 +1,5 @@
 // OXXai çevrimdışı önbellek: uygulama dosyaları önbellekten, sayfa ve veriler önce ağdan
-const C = "oxxai-v183";
+const C = "oxxai-v184";
 const SHELL = ["./", "index.html", "manifest.webmanifest", "icons/oxxai2-192.png", "icons/oxxai2-512.png", "icons/oxxai-mark.webp", "icons/oxxai-word.webp", "icons/oxxai-mark-crown-s.webp", "icons/oxxai-logo.webp", "icons/oxxai-splash.webp", "icons/oxxai-at.webp",
   // uygulama paketleri (index.html sırasıyla; ?v= içerik özeti, lab/yayin_listesi.py kur/damga günceller)
   "js/baslangic.js?v=828d222a1e", "js/core.js?v=ff6214be0b", "js/bot.js?v=f7a594b4a9", "js/ekran.js?v=b801371bce", "js/futbol.js?v=4d8ea6f030", "css/govde.css?v=e23efdc0e2", "css/govde-2.css?v=346287e181", "js/kupo.js?v=79297d95c4", "js/ust-ikon.js?v=b8690a38f5", "js/pazar.js?v=91971d9dde", "js/canli-gt.js?v=fe23fd1f6a", "js/arayuz.js?v=d2180a13d1", "js/ses.js?v=fd87d9b853", "js/paylas.js?v=c9e0debe8f", "js/guvenilirlik.js?v=d0b55a7c7e", "js/canli-isaret.js?v=f07ded97da", "css/katmanlar.css?v=501b6f9d7d", "js/katmanlar.js?v=3477337281"];

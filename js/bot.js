@@ -181,11 +181,20 @@
       const R=recOf({H:pm[0],D:pm[1],A:pm[2],o25:p.o25m!=null?p.o25m:p.o25},f); if(!R||R.tier==="w") continue; if(E.minP&&R.cp<E.minP) continue;
       out.push({m,f,R,p,sc:R.cp,mo:true}); }
     return out.sort((a,b)=>b.R.cp-a.R.cp); }
+  // YH-119: güçlü seçim yokken o aralıktaki maçların en olası sonucu (öneri değil; zayıf da olsa gösterilir, en çok 4)
+  function dengeli(W,E){ const out=[];
+    for(const m of Pick.list()){ if(m.live||m.started) continue; const t=m.dt.getTime(); if(t<W.from||t>=W.to) continue; if(E.lg&&m.lg!==E.lg) continue;
+      const f=fxOf(m); if(E.cn&&!N((f&&(f.cn||f.ln)||"")+" "+((LEAGUES[m.lg]||{}).n||"")).includes(E.cn)) continue;
+      let p=null; try{ p=quickPred(m,f); }catch(e){} const pm=p&&(p.pm||p.p); if(!pm) continue;
+      const R=recOf({H:pm[0],D:pm[1],A:pm[2],o25:p.o25m!=null?p.o25m:p.o25},f); if(!R) continue;
+      out.push({m,f,R,p,sc:R.cp}); }
+    return out.sort((a,b)=>b.R.cp-a.R.cp).slice(0,4); }
   const MO_NOTE=`<small class="v69-g">Bu maçlar için iddaa oranları henüz açılmadı; aşağıdakiler <b>yalnız OXXai modelinin</b> tahmini (piyasa verisi yok, daha belirsiz). Oranlar açılınca tahminler güncellenir.</small>`;
   // ---------- beceriler ----------
   function sOner(E,more){ const W=defWin(E); let L=botPre(Object.assign({lg:E.lg,cn:E.cn,market:E.market,minP:E.minP},W)); const cnt=bultenN(W,E), what=[lgTxt(E),E.market?MKN[E.market]:"",E.minP?`%${Math.round(E.minP*100)} üstü`:""].filter(Boolean).join(" · ");
     let mo=false; if(L.length<4&&E.day){ const M=modelOnly(W,E); if(M.length){ L=L.concat(M); mo=!botPre(Object.assign({lg:E.lg,cn:E.cn,market:E.market,minP:E.minP},W)).length; } }
     const top=L.slice(more||0,(more||0)+4);
+    if(!top.length&&!more&&cnt&&!E.market&&!E.minP){ const D=dengeli(W,E); if(D.length) return {html:`<b>${esc(whenLbl(E))}</b>${what?" ("+esc(what)+")":""}: bültendeki ${cnt} maçın hiçbiri %58 üstü güvenli değil, hepsi dengeli. Fikir versin diye en olası sonuçları (öneri değil) 👇${cards(D)}<small class="v69-g">Pas geçmek de bir stratejidir 😎</small>${note()}`,chips:dayChips(E).concat(["En güvenli maçlar"]),pre:D}; }
     if(!top.length) return {html:more?`Bu kadar${botName()}; ${whenLbl(E).toLocaleLowerCase("tr")} için daha fazla sağlam seçim yok. Kalitesizi önermem 😎`:`${whenLbl(E)}${what?" ("+esc(what)+")":""} için %58 üstü güvenli tahmin bulamadım${cnt?` (bültende ${cnt} maç var ama hepsi dengeli ya da oransız)`:" — bültende bu aralıkta maç yok"}. Pas geçmek de bir stratejidir 😎`,chips:dayChips(E).concat(["En güvenli maçlar"]),pre:[]};
     return {html:`${more?"Devam ediyorum 👇 sıradaki seçimler":`<b>${esc(whenLbl(E))}</b>${what?" ("+esc(what)+")":""}: ${cnt?`bültendeki ${cnt} maçtan `:""}tutma olasılığı en yüksek ${top.length} seçim 👇`}${top.some(x=>x.mo)?MO_NOTE:""}${cards(top)}${note()}`,
       chips:["Neden bunlar?","Başka","Hepsini ekle","Bunlardan liste yap"],pre:top}; }
