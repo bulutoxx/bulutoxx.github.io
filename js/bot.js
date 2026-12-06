@@ -82,7 +82,9 @@
   // YH-116: eşit puanda, eşleşen tarafı büyük lig takımı (findTeam(ad).lg ∈ TOP, genç / kadın / B değil) olan maç önce ("eintracht" → Eintracht Frankfurt); sonra erken maç
   function topT(n){ try{ const t=findTeam(n); return !!(t&&TOP.has(t.lg)&&!GENX.test(N(n)+" ")&&!/\(k\)/i.test(n)); }catch(e){ return false; } }
   const topC=c=>(c.hs>0&&topT(c.m.h))||(c.as>0&&topT(c.m.a));
-  function tieTop(c,b,t){ const x=topC(c), y=topC(b); return x!==y?x:t<b.t; }
+  // YH-120: büyük lig eşitliğinden sonra, eşleşen taraf adında soruda karşılığı olmayan ayırt edici kelimesi (genel ek fc / sc … hariç, kısa harfler dahil) az olan maç önce ("esteghlal" → Esteghlal FC, Esteghlal K. değil)
+  function xTok(nm,words){ let g; try{ g=TM_GEN; }catch(e){ g=new Set(); } return N(nm).split(" ").filter(x=>x&&!g.has(x)&&!/^\d+$/.test(x)&&!words.some(w=>wScore(w,x)>0)).length; }
+  function tieTop(c,b,t){ const x=topC(c), y=topC(b); return x!==y?x:c.x!==b.x?c.x<b.x:t<b.t; }
   V.teams=function(s){ const S=stopSet(), words=s.split(" ").filter(w=>w.length>=3&&!S.has(w)&&!/^\d+$/.test(w)); if(!words.length) return null;
     const qK=/\bkadin|\(k\)|women/.test(s), now=Date.now(); let best=null;
     for(const m of Pick.list()){ const t=m.dt.getTime(); if(t>now+8*DAYMS) continue;
@@ -94,7 +96,7 @@
       if(!qK&&(GENX.test(N(m.h)+" ")||GENX.test(N(m.a)+" ")||/\(k\)/i.test(m.h+m.a))) v-=2.5;
       if(TOP.has(m.lg)) v+=.6;
       if(m.started&&!m.live) v-=.3;
-      const cand={m,v,both,hs,as,t};
+      const cand={m,v,both,hs,as,t,x:(hs?xTok(m.h,words):0)+(as?xTok(m.a,words):0)};
       if(!best||v>best.v+1e-9||(Math.abs(v-best.v)<1e-9&&tieTop(cand,best,t))) best=cand; }
     if(!best||best.v<2||Math.max(best.hs,best.as)<2&&!best.both) return null;
     return best; };
