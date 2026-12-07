@@ -133,8 +133,10 @@
 // v132: Bültende MS oranı kapalı (dev favori kupa maçı) ve lig modeli olmayan maç: maç listede görünür, uydurma tahmin gösterilmez
 (function(){ try{
   const bos=f=>!!(f&&f.src==="iddaa"&&String(f.lg||"").startsWith("i")&&!f.odds&&!f.io&&!(f.kp&&f.kp.length===3));
-  if(typeof quickPred==="function"){ const _q=quickPred; quickPred=function(m,f){ if(bos(f)) return null; return _q.apply(this,arguments); }; }
-  if(typeof fullPred==="function"){ const _f=fullPred; fullPred=function(m,f){ if(bos(f)) return null; return _f.apply(this,arguments); }; }
+  // YH-126: iki takım kupa modelinde (lig gücü katsayılı Maher) çözülürse kupa tahmini gösterilir; çözülemezse gizli kalır
+  const kupa=r=>!!(r&&r.source==="cup");
+  if(typeof quickPred==="function"){ const _q=quickPred; quickPred=function(m,f){ const o=_q.apply(this,arguments); if(bos(f)&&!(o&&kupa(o.r))) return null; return o; }; }
+  if(typeof fullPred==="function"){ const _f=fullPred; fullPred=function(m,f){ const o=_f.apply(this,arguments); if(bos(f)&&!(o&&kupa(o.r))) return null; return o; }; }
 }catch(e){} })();
 } catch (e) { if (typeof reportError === "function") reportError(e); else setTimeout(function () { throw e; }); } /* /id: oransiz-kupa-v132 */
 /* id: canli-coklu-v133 */ try {
