@@ -187,7 +187,8 @@ async function runConv(p, conv) {
       const cpBefore = CP.items.length; let R, err = null;
       try { R = await botAnswer(q); } catch (e) { err = String(e && e.stack || e); R = { html: "" }; }
       const d = document.createElement("div"); d.innerHTML = R.html || "";
-      return { html: R.html || "", text: d.textContent.replace(/\s+/g, " ").trim(), chips: R.chips || [], cpBefore, cpAfter: CP.items.length, err };
+      let gold = null; try { gold = goldCalc().size > 0; } catch (e) { }   // YH-123: gün durumu (Altın var mı) hakeme
+      return { html: R.html || "", text: d.textContent.replace(/\s+/g, " ").trim(), chips: R.chips || [], cpBefore, cpAfter: CP.items.length, err, gold };
     }, t.q);
     const j = judge(t, r, prev);
     res.push({ q: t.q, k: t.k, intent: j.intent, useful: j.useful, unk: j.unk, text: r.text.slice(0, 300), err: r.err });
