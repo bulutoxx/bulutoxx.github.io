@@ -1,6 +1,6 @@
 {
  "surum": "2026-10-28.1",
- "guncelleme": "2026-12-07 13:57",
+ "guncelleme": "2026-12-07 16:40",
  "aciklama": "Basket piyasa karnesi: kilitli model tahmini ile maç öncesi son piyasa oranı (marjı Shin ile ayrılmış) aynı maçlarda. Harman = Benter iki aşama (lig grubu, zaman sıralı ağırlık). Çapalı = model fark/toplamının handikap ve alt/üst çizgisine çekilmesi. GA: gün blokları bootstrap %95. Üretime yalnız OXXai kapısı + gölge sonrası girer.",
  "kurallar": {
   "kapi": "n ≥ 150, gün ≥ 20, ΔLL GA üst < 0, ΔBrier < 0, isabet düşmez",
@@ -471,6 +471,13 @@
   }
  },
  "agirlik": {
+  "pro": {
+   "a": 0.1461,
+   "b": 0.7389,
+   "w_m": 0.9721,
+   "w_t": 1.0,
+   "n_ogrenme": 363
+  },
   "avrupa": {
    "a": 0.3075,
    "b": 0.6781,
@@ -484,13 +491,6 @@
    "w_m": 0.9358,
    "w_t": 0.8429,
    "n_ogrenme": 1863
-  },
-  "pro": {
-   "a": 0.1461,
-   "b": 0.7389,
-   "w_m": 0.9721,
-   "w_t": 1.0,
-   "n_ogrenme": 363
   }
  },
  "uretimde": {
@@ -622,11 +622,11 @@
   },
   "ec": {
    "kilitli": 86,
-   "oranli": 64,
+   "oranli": 66,
    "sonuclu_oranli": 55,
-   "iddaa_ms": 64,
-   "iddaa_hnd": 62,
-   "iddaa_au": 58,
+   "iddaa_ms": 66,
+   "iddaa_hnd": 64,
+   "iddaa_au": 65,
    "espn": 0
   },
   "wnba": {
@@ -658,34 +658,36 @@
   },
   "ncaaw": {
    "kilitli": 2236,
-   "oranli": 254,
+   "oranli": 256,
    "sonuclu_oranli": 254,
    "iddaa_ms": 31,
    "iddaa_hnd": 10,
    "iddaa_au": 31,
-   "espn": 225
+   "espn": 227
   }
  },
  "sentetik_yarismalar": {
-  "Japonya B2.Ligi": 2,
+  "Japonya B2.Ligi": 5,
+  "Şampiyonlar Ligi": 3,
   "Kuzey Avrupa Ligi, B Grubu": 1,
   "Avusturya Bundesliga": 4,
-  "Şampiyonlar Ligi": 3,
   "Euroleague": 1,
   "Fransa Pro B": 8,
-  "Çin CBA": 5,
   "Macaristan NB I": 1,
   "Polonya Basketbol Ligi": 2,
   "VTB Birleşik Ligi": 1,
   "BNXT Ligi": 1,
+  "İspanya Liga ACB": 2,
+  "Filipinler PBA, Governors Kupas, Playoffs": 1,
   "Uruguay Basketbol Ligi": 3,
   "Almanya Basketbol Ligi": 1,
   "İtalya Serie A": 1,
   "Türkiye Basketbol Süper Ligi": 1,
+  "Çin CBA": 1,
   "ABA Liga, Group B": 1,
   "Çekya NBL": 1,
+  "ABD Kolej Basketbol Ligi": 2,
   "Arjantin LNB": 1,
-  "Filipinler PBA, Governors Kupas, Playoffs": 1,
   "İsveç Basketbol Ligi": 2
  },
  "gunluk": [
