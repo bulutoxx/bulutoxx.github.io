@@ -31,7 +31,10 @@ function judge(t, r, prev) {
       useful = intent && (!c.n || C.length === c.n) && daysOk; break; }
     case 'altin':
       intent = !unk && /altın/i.test(text);
-      useful = intent && C.length > 0 && C.some(x => x.gold); break;
+      // YH-123: Altın olmayan günde dürüst "Altın tahmin yok" + Güçlü (%70+) yedeği faydalıdır; Altın olan günde kural aynen
+      useful = intent && C.length > 0 && (r.gold === false
+        ? /Altın tahmin yok/i.test(text) && C.every(x => x.pct >= 70 && !x.gold)
+        : C.some(x => x.gold)); break;
     case 'takim':
       intent = !unk && hasTeam(c.team);
       useful = intent && /%\s?\d/.test(text); break;
