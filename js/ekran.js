@@ -124,11 +124,12 @@
     const lv2=L.slice().sort((a,b)=>b.p-a.p); if(lv2.length) return {x:lv2[0],kind:"live",alt:lv2.slice(1,3)};
     return null; }
   function k70(L,P){ const pool=[], seen=new Set();
-    for(const x of L){ if(!(x.o>=1.05)) continue; const k=keyOf(x); if(seen.has(k)) continue; seen.add(k); pool.push({x,p:x.p,o:x.o,live:1}); }
-    for(const x of P){ const k=keyOf(x); if(seen.has(k)) continue; seen.add(k); pool.push({x,p:x.R.cp,o:x.R.o,live:0}); }
+    for(const x of L){ if(!(x.o>=1.05)) continue; const k=keyOf(x); if(seen.has(k)) continue; seen.add(k); pool.push({x,p:x.q!=null?x.q:x.p,s:x.p,o:x.o,live:1}); }
+    for(const x of P){ const k=keyOf(x); if(seen.has(k)) continue; seen.add(k); pool.push({x,p:x.R.cp,s:x.R.cp,o:x.R.o,live:0}); }
     const c=pool.sort((a,b)=>b.p-a.p).slice(0,14); let best=null;
     (function rec(i,sel,p,o){ if(sel.length>=2&&p>=P70&&(!best||o>best.o+1e-9||(Math.abs(o-best.o)<1e-9&&p>best.p))) best={sel:sel.slice(),p,o};
       if(sel.length>=4) return; for(let j=i;j<c.length;j++){ const np=p*c[j].p; if(np<P70) continue; sel.push(c[j]); rec(j+1,sel,np,o*c[j].o); sel.pop(); } })(0,[],1,1);
+    if(best) best.p=best.sel.reduce((a,z)=>a*z.s,1);   // YH-129: seçim q ile, gösterilen = gösterilen yüzdelerin çarpımı
     return best; }
   const of2=o=>(+o).toLocaleString("tr-TR",{minimumFractionDigits:2,maximumFractionDigits:2});
   const lgN=m=>{ try{ return m.comp||(LEAGUES[m.lg]||{n:""}).n||""; }catch(e){ return ""; } };
@@ -191,8 +192,9 @@
     for(const x of L){ if(!(x.o>=1.05)) continue; if(!(x.p>=PMIN)) continue; if(x.m&&x.m.min!=null&&+x.m.min>=DKMAX) continue; if(seen.has(x.m.id)) continue; seen.add(x.m.id); c.push(x); if(c.length>=12) break; }
     let best=null;
     (function rec(i,sel,p,o){ if(sel.length>=2&&p>=TH&&(!best||o>best.o+1e-9)) best={sel:sel.slice(),p,o};
-      if(sel.length>=4) return; for(let j=i;j<c.length;j++){ const np=p*c[j].p; if(np<TH) continue; sel.push(c[j]); rec(j+1,sel,np,o*c[j].o); sel.pop(); } })(0,[],1,1);
-    if(!best){ const s=c.filter(x=>x.p>=SOLO).sort((a,b)=>b.p-a.p)[0]; if(s) best={sel:[s],p:s.p,o:s.o}; }
+      if(sel.length>=4) return; for(let j=i;j<c.length;j++){ const np=p*(c[j].q!=null?c[j].q:c[j].p); if(np<TH) continue; sel.push(c[j]); rec(j+1,sel,np,o*c[j].o); sel.pop(); } })(0,[],1,1);
+    if(best) best.p=best.sel.reduce((a,z)=>a*z.p,1);   // YH-129: gösterilen
+    if(!best){ const s=c.filter(x=>(x.q!=null?x.q:x.p)>=SOLO).sort((a,b)=>b.p-a.p)[0]; if(s) best={sel:[s],p:s.p,o:s.o}; }
     return best; }
   const of2=o=>(+o).toLocaleString("tr-TR",{minimumFractionDigits:2,maximumFractionDigits:2});
   function paint(){ const cw=document.querySelector("#v-canli .wrap"); if(!cw) return;

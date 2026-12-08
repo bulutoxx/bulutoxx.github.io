@@ -4010,14 +4010,14 @@ function pwLiveCands(){
     if(!P||!K) continue;
     const best=K.all.filter(c=>c.o&&c.o>=1.03&&c.p>=.6&&isFinite(c.p)).sort((a,b)=>b.p-a.p)[0];
     if(m.min!=null&&+m.min>=LGF.dkmax) continue;   // v135: son dakikalarda tavsiye yok (istatistiği şişiriyordu); v136: sınır bayraktan
-    if(best){ const C=liveCal(best.p); if(C.p>=PW.pick) out.push({m, k:best.k, n:best.n, p:Math.min(C.p,.99), raw:best.p, cn:C.n, ch:C.h, o:best.o, clock:idlClockTxt(m)}); }
+    if(best){ const C=liveCal(best.p), Q=Math.min(C.q!=null?C.q:C.p,.99); if(Q>=PW.pick) out.push({m, k:best.k, n:best.n, p:Math.min(C.p,.99), q:Q, raw:best.p, cn:C.n, ch:C.h, o:best.o, clock:idlClockTxt(m)}); }   // YH-129: seçim q ile, gösterim p
   }
-  return out.sort((a,b)=>b.p-a.p);
+  return out.sort((a,b)=>b.q-a.q);
 }
 function pwCoupon(c){
   // en olası seçimlerden başlayıp toplam olasılık %75'in üstünde kaldıkça ekle (en fazla 4 maç, farklı maçlardan)
-  const sel=[]; let p=1, o=1;
-  for(const x of c){ if(sel.length>=4) break; if(p*x.p<PW.th) continue; sel.push(x); p*=x.p; o*=x.o; }
+  const sel=[]; let p=1, q=1, o=1;
+  for(const x of c){ if(sel.length>=4) break; const xq=x.q!=null?x.q:x.p; if(q*xq<PW.th) continue; sel.push(x); q*=xq; p*=x.p; o*=x.o; }
   return sel.length>=2?{sel,p,o}:null;
 }
 function pwPreCands(){
