@@ -11,19 +11,20 @@
 (function(){ "use strict";
   const F=()=>LGF.isaret;
   // saf kural (scripts/canli_altin.py → isaret ile BİREBİR). all: [{k,n,p(ham),o}], dk: m.min, was: önceki turda işaretli mi, cal: ham → gösterilen
-  function aiRule(all,dk,I,was,cal){
+  function aiRule(all,dk,I,was,cal,calq){
     if(I.durum==="durduruldu") return null;
     if(dk!=null&&+dk>=I.dkmax) return null;
     const ok=(all||[]).filter(c=>c.o&&c.o>=1.03&&c.p!=null&&isFinite(c.p)&&c.p>=.6); if(!ok.length) return null;
     let b=ok[0]; for(const c of ok) if(c.p>b.p) b=c;
     if(!(b.o>=1.05)) return null;
-    const p=Math.min(cal?cal(b.p):b.p,.99);
-    return (p>=I.esik||(was&&p>=I.kapanis))?{k:b.k,n:b.n,p,ham:b.p,o:b.o}:null; }
+    const p=Math.min(cal?cal(b.p):b.p,.99), q=Math.min(calq?calq(b.p):p,.99);   // YH-129: eşik bant öncesi q ile, gösterim p
+    return (q>=I.esik||(was&&q>=I.kapanis))?{k:b.k,n:b.n,p,ham:b.p,o:b.o}:null; }
   const ST=new Map();   // maç → {on, ever}
   const calF=p=>{ try{ return typeof liveCal==="function"?liveCal(p).p:p; }catch(e){ return p; } };
+  const calQ=p=>{ try{ if(typeof liveCal!=="function") return p; const C=liveCal(p); return C.q!=null?C.q:C.p; }catch(e){ return p; } };
   function aiOf(m){ if(!m||m.sp!==1) return null; const id=String(m.id), S=ST.get(id)||{on:false,ever:false};
     let K=null; try{ K=idlPick(m,idlPred(m)); }catch(e){ K=null; }
-    const r=K?aiRule(K.all,m.min,F(),S.on,calF):null;
+    const r=K?aiRule(K.all,m.min,F(),S.on,calF,calQ):null;
     S.on=!!r; if(r) S.ever=true; ST.set(id,S);
     if(r) return r;
     return (S.ever&&m.min!=null&&+m.min>=F().dkmax)?{late:true}:null; }
