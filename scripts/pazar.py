@@ -538,6 +538,34 @@ def live_scores(plog, karne_):
     if gv: out["guvenilirlik"] = gv
     return out
 
+# ------------------------------------------------------------------ YH-135: oransız (model) yola özgü Platt
+MODEL_YOLU_KAL = ("U15", "U35", "KGV")   # geri alma: () — kapı lab/pazar_m_kal_lab.py → data/pazar_m_kal_lab.json
+_MY_FN = {"U15": lambda h, a: h + a > 1.5, "U35": lambda h, a: h + a > 3.5, "KGV": lambda h, a: h > 0 and a > 0}
+
+def model_yolu_kal(today=None, en_az=200):
+    """Kilitli oransız kayıtlardan (predlog pz, mp yok, sonuçlu, tekil, bugünden önce) pazar başına Platt. Dönüş: {nm: {a, b, n}}."""
+    if not MODEL_YOLU_KAL: return {}
+    try:
+        from predlog_tekil import tekillestir
+        log, _ = tekillestir(json.load(open(os.path.join(DATA, "predlog.json"), encoding="utf-8")))
+    except Exception:
+        return {}
+    t = str(today or date.today())[:10]
+    rows = [e for e in log if e.get("pz") and e.get("pzv") == PAZAR_V and not e.get("mp") and str(e.get("d", ""))[:10] < t
+            and isinstance(e.get("r"), list) and len(e["r"]) == 2 and isinstance(e["pz"], list) and len(e["pz"]) == len(PZ_KAYIT)]
+    if len(rows) < en_az: return {}
+    out = {}
+    for nm in MODEL_YOLU_KAL:
+        i = PZ_KAYIT.index(nm)
+        p = np.array([e["pz"][i] / 1000 for e in rows]); y = np.array([1.0 if _MY_FN[nm](*e["r"]) else 0.0 for e in rows])
+        out[nm] = dict(fit_platt(p, y), n=len(rows))
+    return out
+
+def _bilesik(k1, k2):
+    """σ(a2 + b2·logit σ(a1 + b1·x)) = σ((a2 + b2·a1) + b2·b1·x)."""
+    if not k1: return {"a": k2["a"], "b": k2["b"]}
+    return {"a": round(k2["a"] + k2["b"] * k1["a"], 4), "b": round(k2["b"] * k1["b"], 4)}
+
 # ------------------------------------------------------------------ yaklaşan maçlar
 def enrich(fx, season, P, karne_, fits=None, today=None, U=None):
     """fixtures kayıtlarına pz/pzy/po ekle. Eski alanlara dokunmaz. Dönüş: {(lg,d,h,a): {kod: p}}."""
@@ -548,6 +576,11 @@ def enrich(fx, season, P, karne_, fits=None, today=None, U=None):
     mk = [f for f in fx if f.get("odds") and len(f["odds"]) == 3]
     md = [f for f in fx if not (f.get("odds") and len(f["odds"]) == 3)]
     res = {}
+    km = {}
+    if md and fits is not None:
+        try: km = model_yolu_kal(today)
+        except Exception: km = {}
+        if isinstance(karne_, dict): karne_["kalibrator_m"] = km
     def run(L, lam, kind):
         if not L: return
         # arayüz: iki takım da aynı ligin modelindeyse lig İY payı (FIT[lg].h1), değilse genel h1
@@ -560,7 +593,11 @@ def enrich(fx, season, P, karne_, fits=None, today=None, U=None):
         kq = np.array([(1 / f["ikg"][0]) / (1 / f["ikg"][0] + 1 / f["ikg"][1]) if isinstance(f.get("ikg"), list) and len(f["ikg"]) == 2
                        and all(isinstance(x, (int, float)) and x > 1 for x in f["ikg"]) else np.nan for f in L], float)
         use_kq = kind == "p" and kw > 0 and not np.isnan(kq).all()
-        PZ = apply_cal(M, P, kal, kp=kp if not np.isnan(kp).all() else None, ko=ko if not np.isnan(ko).all() else None,
+        kal_ = kal
+        if kind == "m" and km:
+            kal_ = dict(kal)
+            for nm, c2 in km.items(): kal_[nm] = _bilesik(kal.get(nm), c2)
+        PZ = apply_cal(M, P, kal_, kp=kp if not np.isnan(kp).all() else None, ko=ko if not np.isnan(ko).all() else None,
                        kq=kq if use_kq else None, kw=kw if use_kq else None)
         for t, f in enumerate(L):
             f["pz"] = {c: round(float(PZ[c][t]), 3) for c in PZ_FX}; f["pzy"] = kind
