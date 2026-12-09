@@ -14,7 +14,28 @@ concurrency:
   group: auto-lab
   cancel-in-progress: false
 jobs:
+  kapi:
+    # YH-113: GitHub zamanlanmış turu saatlerce geç başlatabiliyor; kurtarıcı (lab/kurtarici.py kural 7) o gün turu zaten
+    # başlattıysa geç gelen zamanlanmış tur laboratuvarı ikinci kez koşmaz. Elle / push turları her zaman koşar.
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      actions: read
+    outputs:
+      atla: ${{ steps.k.outputs.atla }}
+    steps:
+      - uses: actions/checkout@v4
+        if: github.event_name == 'schedule'
+        with: { sparse-checkout: lab, fetch-depth: 1 }
+      - id: k
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          if [ "${{ github.event_name }}" = "schedule" ]; then python3 lab/gunluk_kilit.py auto-lab.yml; else echo "atla=0" >> "$GITHUB_OUTPUT"; fi
   lab:
+    needs: kapi
+    if: ${{ !cancelled() && needs.kapi.outputs.atla != '1' }}
     runs-on: ubuntu-latest
     timeout-minutes: 70
     steps:
