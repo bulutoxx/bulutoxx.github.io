@@ -510,14 +510,22 @@ def live_report(plog, today, sm=None):
 
 def learn_market(plog):
     """Oranı olan geçmiş maçlarda model ile piyasa çizgisinin en iyi karışımını öğren (yeterli veri olunca)."""
-    es = [e for e in plog if e.get("r") and e.get("odds") and e["odds"].get("spread") is not None and e["odds"].get("ou")]
+    # YH-134: kilit anı `odds` neredeyse hiç yok (kilit maçtan günler önce) → maç öncesi son çizgi `pz.espn`, yoksa `odds`
+    def _c(e):
+        for od in (((e.get("pz") or {}).get("espn")) or {}, e.get("odds") or {}):
+            if od.get("spread") is not None and od.get("ou"): return -float(od["spread"]), float(od["ou"])
+        return None
+    gor = set(); es = []
+    for e in plog:
+        if e.get("id") in gor or not e.get("r"): continue
+        gor.add(e.get("id")); c = _c(e)
+        if c: es.append((e, c))
     if len(es) < 60: return None, len(es)
     best, bw = None, 0.5
     for w in (0, .25, .5, .75, 1):
         err = 0
-        for e in es:
+        for e, (mk_m, mk_t) in es:
             mm = e["ph"] - e["pa"]; tm = e["ph"] + e["pa"]
-            mk_m = -e["odds"]["spread"]; mk_t = e["odds"]["ou"]
             pmar = (1 - w) * mm + w * mk_m; ptot = (1 - w) * tm + w * mk_t
             err += ((e["r"][0] - e["r"][1]) - pmar) ** 2 + ((e["r"][0] + e["r"][1]) - ptot) ** 2
         if best is None or err < best: best, bw = err, w
