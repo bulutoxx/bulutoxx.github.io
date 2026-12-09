@@ -1,6 +1,6 @@
 {
  "surum": "2026-10-28.1",
- "guncelleme": "2026-12-10 00:00",
+ "guncelleme": "2026-12-10 02:37",
  "aciklama": "Basket piyasa karnesi: kilitli model tahmini ile maç öncesi son piyasa oranı (marjı Shin ile ayrılmış) aynı maçlarda. Harman = Benter iki aşama (lig grubu, zaman sıralı ağırlık). Çapalı = model fark/toplamının handikap ve alt/üst çizgisine çekilmesi. GA: gün blokları bootstrap %95. Üretime yalnız OXXai kapısı + gölge sonrası girer.",
  "kurallar": {
   "kapi": "n ≥ 150, gün ≥ 20, ΔLL GA üst < 0, ΔBrier < 0, isabet düşmez",
@@ -17,128 +17,128 @@
   "golge": "başlamamış her piyasalı maçta pg = {pm harmansız, ph harmanlı, pc çapalı, pk piyasa} bk_predlog'a yazılır"
  },
  "toplam": {
-  "n": 2429,
-  "gun": 47,
+  "n": 2435,
+  "gun": 48,
   "model": {
-   "n": 2429,
-   "ll": 0.5332,
-   "brier": 0.1818,
-   "isabet": 0.7147
+   "n": 2435,
+   "ll": 0.5337,
+   "brier": 0.182,
+   "isabet": 0.7146
   },
   "piyasa": {
-   "n": 2429,
-   "ll": 0.4858,
-   "brier": 0.1642,
-   "isabet": 0.734
+   "n": 2435,
+   "ll": 0.4866,
+   "brier": 0.1645,
+   "isabet": 0.7339
   },
   "piyasa_power": {
-   "n": 2429,
-   "ll": 0.4927,
-   "brier": 0.1663,
-   "isabet": 0.734
+   "n": 2435,
+   "ll": 0.4937,
+   "brier": 0.1667,
+   "isabet": 0.7339
   },
   "harman": {
-   "n": 2429,
-   "ll": 0.4857,
-   "brier": 0.164,
-   "isabet": 0.739
+   "n": 2435,
+   "ll": 0.4865,
+   "brier": 0.1643,
+   "isabet": 0.7388
   },
   "capali": {
-   "n": 2429,
-   "ll": 0.4825,
-   "brier": 0.1627,
-   "isabet": 0.7373
+   "n": 2435,
+   "ll": 0.4831,
+   "brier": 0.1629,
+   "isabet": 0.7368
   },
   "uretim": {
-   "n": 2429,
-   "ll": 0.4915,
-   "brier": 0.1659,
-   "isabet": 0.7386
+   "n": 2435,
+   "ll": 0.4921,
+   "brier": 0.1661,
+   "isabet": 0.7384
   }
  },
  "gruplar": {
   "avrupa": {
    "ad": "EuroLeague · EuroCup",
-   "n": 131,
+   "n": 135,
    "gun": 22,
    "ligler": [
     "ec",
     "el"
    ],
    "model": {
-    "n": 131,
-    "ll": 0.6474,
-    "brier": 0.2286,
-    "isabet": 0.626
+    "n": 135,
+    "ll": 0.65,
+    "brier": 0.2295,
+    "isabet": 0.6296
    },
    "piyasa": {
-    "n": 131,
-    "ll": 0.644,
-    "brier": 0.2261,
-    "isabet": 0.6183
+    "n": 135,
+    "ll": 0.646,
+    "brier": 0.2268,
+    "isabet": 0.6222
    },
    "piyasa_power": {
-    "n": 131,
-    "ll": 0.6584,
-    "brier": 0.2306,
-    "isabet": 0.6183
+    "n": 135,
+    "ll": 0.6616,
+    "brier": 0.2315,
+    "isabet": 0.6222
    },
    "harman": {
-    "n": 131,
-    "ll": 0.6385,
-    "brier": 0.2244,
-    "isabet": 0.5954
+    "n": 135,
+    "ll": 0.6406,
+    "brier": 0.2251,
+    "isabet": 0.6
    },
    "capali": {
-    "n": 131,
-    "ll": 0.6449,
-    "brier": 0.2274,
-    "isabet": 0.5954
+    "n": 135,
+    "ll": 0.6466,
+    "brier": 0.228,
+    "isabet": 0.5926
    },
    "uretim": {
-    "n": 131,
-    "ll": 0.6474,
-    "brier": 0.2286,
-    "isabet": 0.626
+    "n": 135,
+    "ll": 0.65,
+    "brier": 0.2295,
+    "isabet": 0.6296
    },
    "fark_harman_model": {
-    "ll": -0.0089,
+    "ll": -0.0094,
     "ll_ga": [
-     -0.0409,
-     0.0197
+     -0.04,
+     0.0191
     ],
-    "brier": -0.0042,
+    "brier": -0.0044,
     "brier_ga": [
-     -0.0192,
-     0.0084
+     -0.019,
+     0.008
     ],
-    "isabet": -0.0305
+    "isabet": -0.0296
    },
    "fark_piyasa_model": {
-    "ll": -0.0034,
+    "ll": -0.004,
     "ll_ga": [
-     -0.0538,
-     0.0388
+     -0.0527,
+     0.0375
     ],
-    "brier": -0.0025,
+    "brier": -0.0027,
     "brier_ga": [
-     -0.0247,
-     0.0174
+     -0.0246,
+     0.0165
     ],
-    "isabet": -0.0076
+    "isabet": -0.0074
    },
    "fark_capali_model": {
-    "ll": -0.0025,
+    "ll": -0.0033,
     "ll_ga": [
-     -0.0157,
-     0.0094
+     -0.0162,
+     0.0087
     ],
-    "brier": -0.0013,
+    "brier": -0.0015,
     "brier_ga": [
      -0.0078,
-     0.0045
+     0.0041
     ],
-    "isabet": -0.0305
+    "isabet": -0.037
    },
    "fark_uretim_model": {
     "ll": 0.0,
@@ -155,175 +155,175 @@
    },
    "skor": {
     "fark_mse": {
-     "model": 132.6551,
-     "piyasa": 134.1684,
-     "capali": 132.0614,
-     "n": 131,
+     "model": 145.9984,
+     "piyasa": 146.1388,
+     "capali": 144.7343,
+     "n": 135,
      "capali_eksi_model": [
-      -0.5937,
+      -1.2641,
       [
-       -5.0215,
-       3.4905
+       -5.889,
+       3.02
       ]
      ]
     },
     "toplam_mae": {
-     "model": 14.626,
-     "piyasa": 14.129,
-     "capali": 14.1495,
-     "n": 131,
+     "model": 14.3689,
+     "piyasa": 13.8654,
+     "capali": 13.8853,
+     "n": 135,
      "capali_eksi_model": [
-      -0.4764,
+      -0.4836,
       [
-       -1.1665,
-       0.2001
+       -1.1556,
+       0.177
       ]
      ]
     }
    },
    "agirlik": {
-    "a": 0.2853,
-    "b": 0.6589,
-    "w_m": 0.4714,
+    "a": 0.2759,
+    "b": 0.6538,
+    "w_m": 0.518,
     "w_t": 1.0,
-    "n_ogrenme": 131
+    "n_ogrenme": 135
    },
    "kapi": {
     "durum": "veri_az",
-    "neden": "maç az (131 < 150); ΔLL GA üst sınırı ≥ 0 ([-0.0409, 0.0197]); isabet düştü (-0.0305)"
+    "neden": "maç az (135 < 150); ΔLL GA üst sınırı ≥ 0 ([-0.04, 0.0191]); isabet düştü (-0.0296)"
    },
    "uretimde": false
   },
   "kolej": {
    "ad": "NCAA erkek · kadın",
-   "n": 1928,
-   "gun": 39,
+   "n": 1930,
+   "gun": 40,
    "ligler": [
     "ncaa",
     "ncaaw"
    ],
    "model": {
-    "n": 1928,
-    "ll": 0.5009,
-    "brier": 0.1686,
-    "isabet": 0.7422
+    "n": 1930,
+    "ll": 0.5011,
+    "brier": 0.1687,
+    "isabet": 0.742
    },
    "piyasa": {
-    "n": 1928,
-    "ll": 0.4492,
-    "brier": 0.15,
-    "isabet": 0.7604
+    "n": 1930,
+    "ll": 0.4498,
+    "brier": 0.1502,
+    "isabet": 0.7601
    },
    "piyasa_power": {
-    "n": 1928,
-    "ll": 0.4549,
-    "brier": 0.1517,
-    "isabet": 0.7604
+    "n": 1930,
+    "ll": 0.4556,
+    "brier": 0.152,
+    "isabet": 0.7601
    },
    "harman": {
-    "n": 1928,
-    "ll": 0.4488,
-    "brier": 0.1496,
-    "isabet": 0.7661
+    "n": 1930,
+    "ll": 0.4493,
+    "brier": 0.1498,
+    "isabet": 0.7658
    },
    "capali": {
-    "n": 1928,
-    "ll": 0.4452,
-    "brier": 0.1482,
-    "isabet": 0.765
+    "n": 1930,
+    "ll": 0.4456,
+    "brier": 0.1483,
+    "isabet": 0.7648
    },
    "uretim": {
-    "n": 1928,
-    "ll": 0.4539,
-    "brier": 0.151,
-    "isabet": 0.763
+    "n": 1930,
+    "ll": 0.4542,
+    "brier": 0.1511,
+    "isabet": 0.7627
    },
    "fark_harman_model": {
-    "ll": -0.0521,
+    "ll": -0.0518,
     "ll_ga": [
-     -0.0776,
-     -0.0309
+     -0.076,
+     -0.0315
     ],
-    "brier": -0.019,
+    "brier": -0.0189,
     "brier_ga": [
-     -0.0284,
-     -0.0106
+     -0.0281,
+     -0.0103
     ],
-    "isabet": 0.0239
+    "isabet": 0.0238
    },
    "fark_piyasa_model": {
-    "ll": -0.0517,
+    "ll": -0.0513,
     "ll_ga": [
-     -0.0787,
-     -0.0282
+     -0.0795,
+     -0.0275
     ],
-    "brier": -0.0186,
+    "brier": -0.0185,
     "brier_ga": [
-     -0.0289,
-     -0.0097
+     -0.0287,
+     -0.0092
     ],
-    "isabet": 0.0182
+    "isabet": 0.0181
    },
    "fark_capali_model": {
-    "ll": -0.0557,
+    "ll": -0.0555,
     "ll_ga": [
-     -0.0794,
-     -0.035
+     -0.0808,
+     -0.0349
     ],
     "brier": -0.0204,
     "brier_ga": [
-     -0.03,
+     -0.0295,
      -0.0125
     ],
     "isabet": 0.0228
    },
    "fark_uretim_model": {
-    "ll": -0.047,
+    "ll": -0.0469,
     "ll_ga": [
-     -0.0693,
-     -0.0322
+     -0.0682,
+     -0.0318
     ],
-    "brier": -0.0176,
+    "brier": -0.0175,
     "brier_ga": [
      -0.0255,
-     -0.012
+     -0.0118
     ],
     "isabet": 0.0207
    },
    "skor": {
     "fark_mse": {
-     "model": 234.9803,
-     "piyasa": 167.3136,
-     "capali": 171.0472,
-     "n": 1928,
+     "model": 234.7735,
+     "piyasa": 167.1963,
+     "capali": 170.9246,
+     "n": 1930,
      "capali_eksi_model": [
-      -63.9331,
+      -63.849,
       [
-       -105.2621,
-       -33.8684
+       -103.1239,
+       -34.4474
       ]
      ]
     },
     "toplam_mae": {
-     "model": 14.1898,
-     "piyasa": 13.3415,
-     "capali": 13.3384,
-     "n": 1928,
+     "model": 14.1887,
+     "piyasa": 13.3356,
+     "capali": 13.3333,
+     "n": 1930,
      "capali_eksi_model": [
-      -0.8514,
+      -0.8554,
       [
-       -1.2016,
-       -0.502
+       -1.1978,
+       -0.4905
       ]
      ]
     }
    },
    "agirlik": {
-    "a": 0.2295,
-    "b": 0.8466,
-    "w_m": 0.9413,
-    "w_t": 0.8614,
-    "n_ogrenme": 1928
+    "a": 0.2306,
+    "b": 0.8439,
+    "w_m": 0.9411,
+    "w_t": 0.8622,
+    "n_ogrenme": 1930
    },
    "kapi": {
     "durum": "gecti",
@@ -379,26 +379,26 @@
    "fark_harman_model": {
     "ll": -0.037,
     "ll_ga": [
-     -0.0599,
-     -0.0145
+     -0.0594,
+     -0.0149
     ],
     "brier": -0.0163,
     "brier_ga": [
      -0.0262,
-     -0.0064
+     -0.0062
     ],
     "isabet": 0.0459
    },
    "fark_piyasa_model": {
     "ll": -0.0411,
     "ll_ga": [
-     -0.0684,
-     -0.0112
+     -0.0701,
+     -0.0121
     ],
     "brier": -0.0178,
     "brier_ga": [
-     -0.0307,
-     -0.0045
+     -0.0313,
+     -0.0044
     ],
     "isabet": 0.0351
    },
@@ -406,11 +406,11 @@
     "ll": -0.0424,
     "ll_ga": [
      -0.0638,
-     -0.0218
+     -0.0211
     ],
     "brier": -0.0183,
     "brier_ga": [
-     -0.0286,
+     -0.0287,
      -0.0081
     ],
     "isabet": 0.0405
@@ -418,13 +418,13 @@
    "fark_uretim_model": {
     "ll": -0.0291,
     "ll_ga": [
-     -0.0418,
-     -0.0167
+     -0.0414,
+     -0.0165
     ],
     "brier": -0.0128,
     "brier_ga": [
-     -0.0187,
-     -0.0069
+     -0.0191,
+     -0.0068
     ],
     "isabet": 0.0486
    },
@@ -437,8 +437,8 @@
      "capali_eksi_model": [
       -21.7604,
       [
-       -31.1689,
-       -11.6548
+       -31.1248,
+       -11.7867
       ]
      ]
     },
@@ -450,8 +450,8 @@
      "capali_eksi_model": [
       -1.0765,
       [
-       -1.5471,
-       -0.6184
+       -1.5441,
+       -0.6154
       ]
      ]
     }
@@ -479,18 +479,18 @@
    "n_ogrenme": 370
   },
   "kolej": {
-   "a": 0.2295,
-   "b": 0.8466,
-   "w_m": 0.9413,
-   "w_t": 0.8614,
-   "n_ogrenme": 1928
+   "a": 0.2306,
+   "b": 0.8439,
+   "w_m": 0.9411,
+   "w_t": 0.8622,
+   "n_ogrenme": 1930
   },
   "avrupa": {
-   "a": 0.2853,
-   "b": 0.6589,
-   "w_m": 0.4714,
+   "a": 0.2759,
+   "b": 0.6538,
+   "w_m": 0.518,
    "w_t": 1.0,
-   "n_ogrenme": 131
+   "n_ogrenme": 135
   }
  },
  "uretimde": {
@@ -521,63 +521,63 @@
  },
  "canli_golge": {
   "tum": {
-   "n": 2372,
-   "gun": 43,
+   "n": 2378,
+   "gun": 44,
    "pm": {
-    "ll": 0.5295,
-    "isabet": 0.718
+    "ll": 0.53,
+    "isabet": 0.7178
    },
    "ph": {
-    "ll": 0.4823,
-    "isabet": 0.742
+    "ll": 0.4831,
+    "isabet": 0.7418
    },
    "pc": {
-    "ll": 0.4783,
-    "isabet": 0.7411
+    "ll": 0.4789,
+    "isabet": 0.741
    },
    "pk": {
-    "ll": 0.4827,
-    "isabet": 0.7378
+    "ll": 0.4835,
+    "isabet": 0.7376
    }
   },
   "avrupa": {
-   "n": 121,
+   "n": 125,
    "gun": 21,
    "pm": {
-    "ll": 0.6444,
-    "isabet": 0.6281
+    "ll": 0.6472,
+    "isabet": 0.632
    },
    "ph": {
-    "ll": 0.6285,
-    "isabet": 0.6116
+    "ll": 0.6311,
+    "isabet": 0.616
    },
    "pc": {
-    "ll": 0.6392,
-    "isabet": 0.6116
+    "ll": 0.641,
+    "isabet": 0.616
    },
    "pk": {
-    "ll": 0.631,
-    "isabet": 0.6446
+    "ll": 0.6335,
+    "isabet": 0.648
    }
   },
   "kolej": {
-   "n": 1923,
-   "gun": 39,
+   "n": 1925,
+   "gun": 40,
    "pm": {
-    "ll": 0.5001,
-    "isabet": 0.7421
+    "ll": 0.5003,
+    "isabet": 0.7418
    },
    "ph": {
-    "ll": 0.4484,
-    "isabet": 0.7655
+    "ll": 0.449,
+    "isabet": 0.7652
    },
    "pc": {
-    "ll": 0.4438,
-    "isabet": 0.7644
+    "ll": 0.4442,
+    "isabet": 0.7642
    },
    "pk": {
-    "ll": 0.4492,
-    "isabet": 0.7603
+    "ll": 0.4498,
+    "isabet": 0.76
    }
   },
   "pro": {
@@ -604,12 +604,12 @@
  "kapsam": {
   "nba": {
    "kilitli": 380,
-   "oranli": 333,
+   "oranli": 336,
    "sonuclu_oranli": 325,
    "iddaa_ms": 266,
    "iddaa_hnd": 246,
    "iddaa_au": 266,
-   "espn": 333
+   "espn": 336
   },
   "el": {
    "kilitli": 104,
@@ -623,7 +623,7 @@
   "ec": {
    "kilitli": 96,
    "oranli": 68,
-   "sonuclu_oranli": 64,
+   "sonuclu_oranli": 68,
    "iddaa_ms": 68,
    "iddaa_hnd": 66,
    "iddaa_au": 68,
@@ -649,12 +649,12 @@
   },
   "ncaa": {
    "kilitli": 2417,
-   "oranli": 1716,
-   "sonuclu_oranli": 1667,
+   "oranli": 1717,
+   "sonuclu_oranli": 1669,
    "iddaa_ms": 809,
    "iddaa_hnd": 778,
-   "iddaa_au": 795,
-   "espn": 1711
+   "iddaa_au": 794,
+   "espn": 1713
   },
   "ncaaw": {
    "kilitli": 2316,
@@ -667,7 +667,7 @@
   }
  },
  "sentetik_yarismalar": {
-  "ABD Kolej Basketbol Ligi": 17,
+  "ABD Kolej Basketbol Ligi": 16,
   "Arjantin LNB": 3,
   "Çin CBA": 1,
   "Güney Kore Basketbol Ligi": 1,
@@ -712,9 +712,9 @@
   {
    "gun": "2026-10-28",
    "n": 18,
-   "ll_model": 0.5509,
+   "ll_model": 0.5515,
    "ll_piyasa": 0.585,
-   "ll_harman": 0.5641
+   "ll_harman": 0.5642
   },
   {
    "gun": "2026-10-29",
@@ -742,28 +742,28 @@
    "n": 12,
    "ll_model": 0.7098,
    "ll_piyasa": 0.6823,
-   "ll_harman": 0.6696
+   "ll_harman": 0.6695
   },
   {
    "gun": "2026-11-02",
    "n": 18,
-   "ll_model": 0.608,
+   "ll_model": 0.6079,
    "ll_piyasa": 0.5632,
    "ll_harman": 0.5497
   },
   {
    "gun": "2026-11-03",
    "n": 140,
-   "ll_model": 0.5509,
+   "ll_model": 0.551,
    "ll_piyasa": 0.3752,
    "ll_harman": 0.374
   },
   {
    "gun": "2026-11-04",
    "n": 33,
-   "ll_model": 0.4263,
+   "ll_model": 0.4261,
    "ll_piyasa": 0.3671,
-   "ll_harman": 0.3775
+   "ll_harman": 0.3774
   },
   {
    "gun": "2026-11-05",
@@ -782,7 +782,7 @@
   {
    "gun": "2026-11-07",
    "n": 85,
-   "ll_model": 0.4104,
+   "ll_model": 0.4103,
    "ll_piyasa": 0.3059,
    "ll_harman": 0.3168
   },
@@ -803,21 +803,21 @@
   {
    "gun": "2026-11-10",
    "n": 52,
-   "ll_model": 0.3544,
+   "ll_model": 0.3546,
    "ll_piyasa": 0.359,
-   "ll_harman": 0.3474
+   "ll_harman": 0.3475
   },
   {
    "gun": "2026-11-11",
    "n": 81,
-   "ll_model": 0.4605,
+   "ll_model": 0.4606,
    "ll_piyasa": 0.4045,
    "ll_harman": 0.4021
   },
   {
    "gun": "2026-11-12",
    "n": 66,
-   "ll_model": 0.5052,
+   "ll_model": 0.5051,
    "ll_piyasa": 0.4319,
    "ll_harman": 0.4358
   },
@@ -825,7 +825,7 @@
    "gun": "2026-11-13",
    "n": 42,
    "ll_model": 0.5846,
-   "ll_piyasa": 0.4574,
+   "ll_piyasa": 0.4575,
    "ll_harman": 0.4766
   },
   {
@@ -846,20 +846,20 @@
    "gun": "2026-11-16",
    "n": 25,
    "ll_model": 0.3249,
-   "ll_piyasa": 0.2766,
+   "ll_piyasa": 0.2767,
    "ll_harman": 0.2699
   },
   {
    "gun": "2026-11-17",
    "n": 46,
-   "ll_model": 0.4671,
+   "ll_model": 0.4672,
    "ll_piyasa": 0.4915,
    "ll_harman": 0.481
   },
   {
    "gun": "2026-11-18",
    "n": 77,
-   "ll_model": 0.5192,
+   "ll_model": 0.5193,
    "ll_piyasa": 0.5056,
    "ll_harman": 0.5025
   },
@@ -887,22 +887,22 @@
   {
    "gun": "2026-11-22",
    "n": 63,
-   "ll_model": 0.657,
-   "ll_piyasa": 0.6299,
-   "ll_harman": 0.6377
+   "ll_model": 0.6571,
+   "ll_piyasa": 0.63,
+   "ll_harman": 0.6378
   },
   {
    "gun": "2026-11-23",
    "n": 39,
    "ll_model": 0.6307,
-   "ll_piyasa": 0.5063,
+   "ll_piyasa": 0.5062,
    "ll_harman": 0.5098
   },
   {
    "gun": "2026-11-24",
    "n": 61,
-   "ll_model": 0.6619,
-   "ll_piyasa": 0.6311,
+   "ll_model": 0.662,
+   "ll_piyasa": 0.6312,
    "ll_harman": 0.6396
   },
   {
@@ -922,9 +922,9 @@
   {
    "gun": "2026-11-27",
    "n": 34,
-   "ll_model": 0.6749,
-   "ll_piyasa": 0.6394,
-   "ll_harman": 0.6403
+   "ll_model": 0.675,
+   "ll_piyasa": 0.6395,
+   "ll_harman": 0.6404
   },
   {
    "gun": "2026-11-28",
@@ -943,9 +943,9 @@
   {
    "gun": "2026-11-30",
    "n": 27,
-   "ll_model": 0.5827,
+   "ll_model": 0.5828,
    "ll_piyasa": 0.5125,
-   "ll_harman": 0.5228
+   "ll_harman": 0.5229
   },
   {
    "gun": "2026-12-01",
@@ -999,16 +999,23 @@
   {
    "gun": "2026-12-08",
    "n": 24,
-   "ll_model": 0.455,
+   "ll_model": 0.4548,
    "ll_piyasa": 0.3837,
-   "ll_harman": 0.3896
+   "ll_harman": 0.3895
   },
   {
    "gun": "2026-12-09",
-   "n": 57,
-   "ll_model": 0.4163,
-   "ll_piyasa": 0.3744,
-   "ll_harman": 0.3758
+   "n": 62,
+   "ll_model": 0.446,
+   "ll_piyasa": 0.4157,
+   "ll_harman": 0.4159
+  },
+  {
+   "gun": "2026-12-10",
+   "n": 1,
+   "ll_model": 0.3648,
+   "ll_piyasa": 0.3543,
+   "ll_harman": 0.3382
   }
  ]
 }
