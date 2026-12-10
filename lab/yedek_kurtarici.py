@@ -6,7 +6,10 @@ Bu betik, zaten çalışan başka bir işin (canlı kayıt döngüsü, sürekli 
 ARALIK_DK dakikadan eskiyse ve çalışan / kuyrukta kurtarıcı yoksa kurtarici.yml'yi workflow_dispatch ile bir kez başlatır.
 Neyi yeniden tetikleyeceğine yine yalnız lab/kurtarici.py karar verir (tek karar yeri).
 Hiçbir dosya yazmaz; her hatada sessizce 0 döner (çağıran işi asla bozmaz). YEDEK_DENEME=1 → yalnız karar yazdırılır."""
-import json, os, subprocess, sys
+import json, os, sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import gh_tekrar  # noqa: E402
 from datetime import datetime, timezone
 
 ARALIK_DK = float(os.environ.get("YEDEK_ARALIK_DK", "40"))
@@ -14,10 +17,7 @@ DENEME = os.environ.get("YEDEK_DENEME") == "1"
 
 
 def gh(*a):
-    r = subprocess.run(["gh", *a], capture_output=True, text=True, timeout=45)
-    if r.returncode != 0:
-        raise RuntimeError(r.stderr.strip()[:200])
-    return r.stdout
+    return gh_tekrar.gh(*a)  # YH-140: geçici API hatasında sınırlı tekrar
 
 
 def karar(runs, simdi, aralik_dk=ARALIK_DK):
