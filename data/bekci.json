@@ -1,17 +1,22 @@
 {
- "zaman": "2026-12-10T13:16Z",
+ "zaman": "2026-12-10T13:57Z",
  "deneme": false,
  "isler": [
   {
    "is": "Futbol motoru",
-   "son_basari_saat": 0.82,
+   "son_basari_saat": 1.51,
    "calisan": 0,
-   "durum": "sağlıklı"
+   "durum": "sağlık sorunu → yeniden tetiklendi",
+   "saglik": [
+    "bayat dosya: data/fixtures.json (4.3 sa > 4.0 sa)",
+    "bayat dosya: data/model.json (4.33 sa > 4.0 sa)",
+    "bayat dosya: data/daily.json (4.33 sa > 4.0 sa)"
+   ]
   },
   {
    "is": "Canlı kayıt",
-   "son_basari_saat": 0.42,
-   "calisan": 2,
+   "son_basari_saat": 0.26,
+   "calisan": 1,
    "durum": "sağlıklı"
   },
   {
@@ -24,25 +29,45 @@
   },
   {
    "is": "Otonom ekip",
-   "son_basari_saat": 6.21,
+   "son_basari_saat": 6.89,
    "calisan": 0,
    "durum": "sağlıklı"
   },
   {
    "is": "Otomatik laboratuvar",
-   "son_basari_saat": 6.19,
+   "son_basari_saat": 6.88,
    "calisan": 0,
    "durum": "sağlıklı"
   },
   {
    "is": "Sürekli deney",
-   "son_basari_saat": 0.61,
+   "son_basari_saat": 1.29,
    "calisan": 0,
    "durum": "sağlıklı"
   }
  ],
- "eylem": [],
+ "eylem": [
+  {
+   "is": "Futbol motoru",
+   "eylem": "sağlık kaydında sorun → bir kez yeniden tetiklendi",
+   "neden": [
+    "bayat dosya: data/fixtures.json (4.3 sa > 4.0 sa)",
+    "bayat dosya: data/model.json (4.33 sa > 4.0 sa)",
+    "bayat dosya: data/daily.json (4.33 sa > 4.0 sa)"
+   ]
+  }
+ ],
  "gecmis": [
+  {
+   "zaman": "2026-12-10T13:57Z",
+   "is": "Futbol motoru",
+   "eylem": "sağlık kaydında sorun → bir kez yeniden tetiklendi",
+   "neden": [
+    "bayat dosya: data/fixtures.json (4.3 sa > 4.0 sa)",
+    "bayat dosya: data/model.json (4.33 sa > 4.0 sa)",
+    "bayat dosya: data/daily.json (4.33 sa > 4.0 sa)"
+   ]
+  },
   {
    "zaman": "2026-12-10T12:35Z",
    "is": "Sürekli deney",
@@ -247,12 +272,12 @@
    "zaman": "2026-12-07T12:55Z",
    "is": "Otonom ekip",
    "eylem": "14.52 saattir başarı yok → yeniden başlatıldı"
-  },
-  {
-   "zaman": "2026-12-07T10:53Z",
-   "is": "Futbol motoru",
-   "eylem": "2.7 saattir başarı yok → yeniden başlatıldı"
   }
  ],
- "saglik_tetik": {}
+ "saglik_tetik": {
+  "update.yml": {
+   "imza": "bayat dosya: data/daily.json (4.33 sa > 4.0 sa) | bayat dosya: data/fixtures.json (4.3 sa > 4.0 sa) | bayat dosya: data/model.json (4.33 sa > 4.0 sa)",
+   "zaman": "2026-12-10T13:57Z"
+  }
+ }
 }
