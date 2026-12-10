@@ -6,7 +6,10 @@ son adımıdır: kuyrukta / bekleyen başka live-log yoksa live-log.yml'yi bir k
 (concurrency "live-log" en çok 1 çalışan + 1 bekleyen tutar). Döngü sürdükçe her turdaki yedek çağrı kurtarıcıyı
 başlatır; neyi yeniden tetikleyeceğine yine yalnız lab/kurtarici.py karar verir.
 Kapatma: data/ozellik.json → "canli_zincir": false. Hiçbir dosya yazmaz; her hatada 0 döner. ZINCIR_DENEME=1 → yalnız karar."""
-import json, os, subprocess, sys
+import json, os, sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import gh_tekrar  # noqa: E402
 from datetime import datetime, timezone
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -16,10 +19,7 @@ HAYALET_DK = 60  # YH-130: bu süreden eski "bekleyen" tur GitHub'da takılmış
 
 
 def gh(*a):
-    r = subprocess.run(["gh", *a], capture_output=True, text=True, timeout=45)
-    if r.returncode != 0:
-        raise RuntimeError(r.stderr.strip()[:200])
-    return r.stdout
+    return gh_tekrar.gh(*a)  # YH-140: geçici API hatasında sınırlı tekrar
 
 
 def acik():
