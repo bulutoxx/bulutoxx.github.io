@@ -2159,6 +2159,10 @@ def main():
         oz_ = sonuc_esle.tamamla(plog, today, DATA, cevrimici=not offline)
         print("iddaa sonuç eşleme:", json.dumps(oz_, ensure_ascii=False), flush=True)
     except Exception as e: print("iddaa sonuç eşleme atlandı:", e.__class__.__name__, e, flush=True)
+    try:   # 🧹 YH-141: tarihi kayan maçın çift kilit kaydı tek sonuçlu kalır (diğeri r=false, rs="kayan:<kimlik>"; kilit alanları değişmez)
+        from predlog_tekil import kayan_cift_duzelt
+        print("kayan çift:", json.dumps(kayan_cift_duzelt(plog, all_ms), ensure_ascii=False), flush=True)
+    except Exception as e: print("kayan çift atlandı:", e.__class__.__name__, e, flush=True)
     json.dump(plog, open(plp, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     live = live_report(plog, today)
     try: live["kilit"] = kilit_karne(plog)   # yeni alan: açılış / kapanış kilidi karnesi (eski alanlar aynı)

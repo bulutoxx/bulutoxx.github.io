@@ -43,3 +43,68 @@ def tekillestir(log):
                 if r.get(a) is None and v is not None: r[a] = v
         out.append(r)
     return out, {"n_ham": len(log), "n_tekil": len(out), "fazla": len(log) - len(out), "cift_kimlik": cift, "p_farkli": pf}
+
+
+# ------------------------------------------------------------------ YH-141: tarihi kayan maçın çift kilit kaydı
+KAYAN_GUN = 3
+
+
+def _gun(d):
+    from datetime import date
+    return date.fromisoformat(str(d)[:10])
+
+
+def kayan_cift_duzelt(log, all_ms=None, gun=KAYAN_GUN):
+    """Aynı (lg, h, a) için tarihi ≤ gun kayan kayıt kümelerinde tek kayıt sonuçlu kalır (YH-141).
+
+    Fikstür tarihi kayınca (UTC / yerel gün, erteleme) maç yeni kimlikle ikinci kez kilitleniyor ve sonuç ±3 gün penceresiyle iki
+    kayda da yazılıyordu. Küme: tarih sırasında ardışık farkı ≤ gun olan kayıtlar. Sezon verisinde (all_ms) ±gun içinde maç varsa
+    maç tarihine en yakın kayıt (eşitlikte en erken ts) tutulur ve sonucu sezon verisiyle yazılır; yoksa sonuçlu kayıtlardan en
+    erken ts. Diğerleri r = False, rs = "kayan:<kimlik>". Kilit alanları değişmez, kayıt silinmez. Yerinde değiştirir.
+    Dönüş: {"kume": .., "isaretlenen": .., "duzeltilen_sonuc": ..}."""
+    idx = {}
+    for lg, ms in (all_ms or {}).items():
+        for m in ms:
+            if isinstance(m, dict) and m.get("ft") and m.get("d"):
+                idx.setdefault((lg, m.get("h"), m.get("a")), []).append(m)
+    grup = {}
+    for e in log:
+        if isinstance(e, dict) and e.get("lg") and e.get("h") and e.get("a") and e.get("d"):
+            grup.setdefault((e["lg"], e["h"], e["a"]), []).append(e)
+    oz = {"kume": 0, "isaretlenen": 0, "duzeltilen_sonuc": 0}
+    for k, L in grup.items():
+        if len(L) < 2: continue
+        L = sorted(L, key=lambda e: (str(e["d"])[:10], e.get("ts") or ""))
+        kumeler, cur = [], [L[0]]
+        for e in L[1:]:
+            if (_gun(e["d"]) - _gun(cur[-1]["d"])).days <= gun: cur.append(e)
+            else: kumeler.append(cur); cur = [e]
+        kumeler.append(cur)
+        for K in kumeler:
+            if len(K) < 2: continue
+            sonuclu = [e for e in K if isinstance(e.get("r"), list) or (isinstance(e.get("rs"), str) and e["rs"].startswith("kayan:"))]
+            if not sonuclu: continue   # henüz sonuç yok: sonuç gelince düzeltilir
+            oz["kume"] += 1
+            d0, d1 = _gun(K[0]["d"]), _gun(K[-1]["d"])
+            ms = [m for m in idx.get(k, []) if (d0 - _gun(m["d"])).days <= gun and (_gun(m["d"]) - d1).days <= gun]
+            ts = lambda e: (e.get("ts") is None, e.get("ts") or "")
+            if ms:
+                m = min(ms, key=lambda m: min(abs((_gun(m["d"]) - _gun(e["d"])).days) for e in K))
+                tut = min(K, key=lambda e: (abs((_gun(m["d"]) - _gun(e["d"])).days), ts(e)))
+                r_ = [int(x) for x in m["ft"]]
+                if tut.get("r") != r_:
+                    if isinstance(tut.get("r"), list): oz["duzeltilen_sonuc"] += 1
+                    tut["r"] = r_
+                    if tut.get("rs") == "iddaa" or (isinstance(tut.get("rs"), str) and tut["rs"].startswith("kayan:")): tut.pop("rs", None)
+                ht = m.get("ht")
+                if ht and len(ht) == 2 and ht[0] is not None: tut["rh"] = [int(x) for x in ht]
+            else:
+                aday = [e for e in K if isinstance(e.get("r"), list)]
+                if not aday: continue
+                tut = min(aday, key=ts)
+            for e in K:
+                if e is tut: continue
+                isaret = f"kayan:{tut.get('id')}"
+                if e.get("r") is not False or e.get("rs") != isaret:
+                    e["r"] = False; e["rs"] = isaret; e.pop("rh", None); oz["isaretlenen"] += 1
+    return oz
