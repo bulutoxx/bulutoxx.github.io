@@ -25,11 +25,15 @@
   // Kalan gol ~ Negatif Binom (Gamma-Poisson): maçta atılan gol takım gücünü Bayes yoluyla günceller; skor durumu, kırmızı kart,
   // uzatmalı kalan süre. Parametreler lab/canli_guc_lab.py'nin zaman sıralı kapısından gelir. Kapalıysa eski yol aynen çalışır.
   const GDEF={s:1,h1:.4437,xi:1,e1:3,e2:3,rmin:1,a:8,g_tr:.1,g_trl:0,g_ld:-.1,g_lv:-.1,rc_own:.72,rc_opp:1.25,nmax:10,g_l2:0,g_ldl:0};   // v136: g_l2/g_ldl geç dakika (nötr 0)
-  const G={on:false,P:null,cal:null,src:"eski",bant:null};
+  const G={on:false,P:null,cal:null,src:"eski",bant:null,kuyruk:null};
   // v186 YH-129: %80–%90 bandında gösterim kalibrasyonu (data/canli_bant.json, kabul=true). Yalnız gösterilen yüzde; altın / işaret /
   // aday seçim eşikleri bant öncesi değerle (q) çalışır — scripts/canli_altin.py ile birebir kalır.
   try{ fetch("data/canli_bant.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).then(j=>{ if(!j||j.kabul!==true) return; const p0=+j.p0, p1=+j.p1, c=+j.c;
       if(isFinite(p0)&&isFinite(p1)&&isFinite(c)&&p0>=.5&&p0<p1&&p1<1&&c>0&&c<=1){ G.bant={x0:Math.log(p0/(1-p0)),x1:Math.log(p1/(1-p1)),c}; SHOWN.clear(); } }).catch(()=>{}); }catch(e){}
+  // v187 YH-84: üst kuyruk (p > 0,90) gösterim kalibrasyonu (data/canli_kuyruk.json, kabul=true). Bant ile aynı ilke: yalnız gösterilen
+  // yüzde; seçim eşikleri kalibrasyon öncesi q ile. Sıra korunur (bant (0,80; 0,90] → (0,80; 0,825], kuyruk (0,90; 1) → (0,90; 1)).
+  try{ fetch("data/canli_kuyruk.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).then(j=>{ if(!j||j.kabul!==true) return; const p0=+j.p0, c=+j.c;
+      if(isFinite(p0)&&isFinite(c)&&p0>=.85&&p0<1&&c>0&&c<=1){ G.kuyruk={x0:Math.log(p0/(1-p0)),c}; SHOWN.clear(); } }).catch(()=>{}); }catch(e){}
   try{ fetch("data/canli_guc.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).then(j=>{ if(!j||j.kullan!==true||!j.params) return;
       const P=Object.assign({},GDEF); for(const k of Object.keys(GDEF)){ const v=+j.params[k]; if(j.params[k]!=null&&isFinite(v)) P[k]=v; }
       if(!(P.s>0&&P.a>0&&P.h1>.3&&P.h1<.6&&Math.abs(P.xi)<2&&P.nmax>=6&&P.nmax<=15)) return;
@@ -102,7 +106,9 @@
   // liveCal sarılır: aynı ham olasılık hangi ekrandan gelirse gelsin (pencere, Power Now, KUPO, sohbet) aynı yüzdeye döner.
   const _lc=liveCal, SHOWN=new Map();
   // CG açıkken kendi kalibrasyonu (kal yoksa olasılık olduğu gibi: CG zaman sıralı sınamada Platt'sız daha iyi çıktı); kapalıyken eski liveCal
-  const cgBant=q=>{ const B=G.bant; if(!B||!(q>0&&q<1)) return {p:q}; const x=Math.log(q/(1-q)); if(!(x>B.x0&&x<=B.x1)) return {p:q,q}; return {p:1/(1+Math.exp(-(B.x0+B.c*(x-B.x0)))),q}; };
+  const cgBant=q=>{ const B=G.bant, K=G.kuyruk; if(!(q>0&&q<1)) return {p:q}; const x=Math.log(q/(1-q));
+    if(K&&x>K.x0) return {p:1/(1+Math.exp(-(K.x0+K.c*(x-K.x0)))),q};   // YH-84 üst kuyruk
+    if(!B) return {p:q}; if(!(x>B.x0&&x<=B.x1)) return {p:q,q}; return {p:1/(1+Math.exp(-(B.x0+B.c*(x-B.x0)))),q}; };
   const cgCal=p=>{ if(!G.cal||!(p>0&&p<1)) return cgBant(p); const x=Math.log(p/(1-p)); return cgBant(1/(1+Math.exp(-(G.cal.a+G.cal.b*x)))); };
   const baseCal=p=>{ try{ return G.on?cgCal(p):(_lc(p)||{p}); }catch(e){ return {p}; } };
   function put(raw,o){ if(raw==null||!isFinite(raw)) return; SHOWN.delete(raw); SHOWN.set(raw,o); }

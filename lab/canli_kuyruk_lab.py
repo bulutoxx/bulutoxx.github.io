@@ -102,8 +102,17 @@ def main():
            "kayit": len(R), "kuyruk_kayit": len(T), "sinama_gunleri": [sd[0], sd[-1], G], "c_gun": cs,
            "dLL": round(dLL, 5), "ga95": [round(ga[0], 5), round(ga[1], 5)], "p_tek": round(p_tek, 4), "ozet": S,
            "kapi": k, "gecti": gecti, "karar": "gecti" if gecti else "reddedildi"}
+    if gecti:   # uygulanacak c: tüm kuyruk kayıtlarıyla (aynı ızgara, aynı ölçüt) — YH-129 c_tum ile aynı kural
+        pa = np.array([r["p"] for r in T]); ya = np.array([r["ok"] for r in T], dtype=float)
+        out["c_tum"] = min(GRID, key=lambda c: (float(ll(esle(pa, c), ya).mean()), -c))
     json.dump(out, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     print(json.dumps(out, ensure_ascii=False, indent=1))
+    if gecti and "--uygula" in sys.argv:   # 2026-12-11 son ölçüm geçti → yayın (yalnız gösterim)
+        A = {"v": 1, "madde": "YH-84", "kabul": True, "p0": P0, "c": out["c_tum"], "zaman": out["zaman"],
+             "kanit": {"n": S["tum"]["n"], "dLL": out["dLL"], "ga95": out["ga95"], "p_tek": out["p_tek"], "gun": G},
+             "aciklama": "Canlı gösterim kalibrasyonu (üst kuyruk): p > 0,90 → logit p' = logit 0,90 + c·(logit p − logit 0,90). Yalnız gösterim; altın / işaret / aday seçimleri kalibrasyon öncesi değerle. Geri alma: kabul=false."}
+        json.dump(A, open(os.path.join(ROOT, "data", "canli_kuyruk.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+        print("yazıldı: data/canli_kuyruk.json")
 
 
 if __name__ == "__main__":

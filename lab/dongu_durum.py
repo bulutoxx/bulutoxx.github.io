@@ -123,7 +123,8 @@ def yol_haritasi(bugun):
         if not dm:
             continue
         durum = dm.group(1)
-        if not durum.lower().startswith("bekliyor"):
+        dl = durum.lower()   # 2026-12-11: "gölgede, veri bekliyor (… ≈ tarih)" maddeleri de kuyruğa (YH-84 gözden kaçmıştı)
+        if not (dl.startswith("bekliyor") or dl.startswith("gölgede, veri bekliyor")):
             continue
         ilk = durum[:400]
         if "kullanıcı eylemi" in ilk:
