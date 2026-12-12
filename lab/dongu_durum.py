@@ -231,7 +231,17 @@ def main():
             f30, b30 = (bs["son30"] or {}).get("futbol", {}), (bs["son30"] or {}).get("basket", {})
             print(f"Başarı (son 30 gün, {bs['guncelleme']}): futbol n {f30.get('n')} isabet {f30.get('isabet')} LL {f30.get('ll')} "
                   f"piyasaya göre ΔLL {f30.get('piyasa_fark_ll')} · basket n {b30.get('n')} isabet {b30.get('isabet')} MAE {b30.get('mae')}")
-            print(f"  Yön (önceki 30 güne göre): {bs['yon']}")
+            yn = bs["yon"] or {}
+            # YH-144: öncelik piyasaya göre beceri, sonra lig karışımından arınmış isabet (lig içi dönem zorluğu hâlâ içinde); ham yön bilgi.
+            pg = {k: v for k, v in yn.items() if "piyasaya_gore" in k}
+            sd = {k: v for k, v in yn.items() if k.endswith("_std")}
+            if pg or sd:
+                ham = {k: v for k, v in yn.items() if k not in pg and k not in sd}
+                print(f"  Beceri yönü — piyasaya göre (öncelik 1): {pg}")
+                print(f"  Lig karışımından arınmış isabet (öncelik 2; dönem zorluğu içinde): {sd}")
+                print(f"  Ham yön (bilgi): {ham}")
+            else:
+                print(f"  Yön (önceki 30 güne göre): {yn}")
         else:
             print("Başarı: data/basari_trend.json yok (python3 lab/basari_izle.py)")
         yh = r["yol_haritasi"] or {}

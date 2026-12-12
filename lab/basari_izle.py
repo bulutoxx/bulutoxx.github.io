@@ -84,8 +84,20 @@ def basket_satirlari():
         if fark_g == 0:
             continue
         gor.add(e.get("id"))
-        out.append((d, fark_t, fark_g))
+        out.append((d, fark_t, fark_g, e.get("lg"), bk_cizgi(e)))
     return out
+
+
+def bk_cizgi(e):
+    """Kayıttaki ESPN çizgisinden ev tarafı beklenen fark (−spread); yoksa None. pz0 (ilk görülen) öncelikli."""
+    for k in ("pz0", "pz"):
+        try:
+            sp = (e.get(k) or {}).get("espn", {}).get("spread")
+            if sp is not None:
+                return -float(sp)
+        except Exception:
+            pass
+    return None
 
 
 def fb_metrik(rows):
@@ -101,6 +113,9 @@ def fb_metrik(rows):
         # Zorluktan bağımsız beceri: aynı maçlarda piyasaya göre log-kayıp farkı (negatif = piyasadan iyi).
         out["n_piyasa"] = len(pm)
         out["piyasa_fark_ll"] = round(sum(-math.log(max(q[y], EPS)) + math.log(max(m[y], EPS)) for q, y, m in pm) / len(pm), 4)
+        # YH-144: aynı maçlarda gösterilen en olası − piyasa favorisi isabeti (pozitif = piyasadan iyi).
+        am = lambda v: max(range(3), key=lambda k: v[k])
+        out["isabet_piyasa_fark"] = round(sum((am(q) == y) - (am(m) == y) for q, y, m in pm) / len(pm), 4)
     return out
 
 
@@ -108,9 +123,49 @@ def bk_metrik(rows):
     if not rows:
         return {"n": 0}
     n = len(rows)
-    isa = sum(1 for _, t, g in rows if (t > 0) == (g > 0)) / n
-    mae = sum(abs(t - g) for _, t, g in rows) / n
-    return {"n": n, "isabet": round(isa, 4), "mae": round(mae, 2)}
+    isa = sum(1 for _, t, g, *_ in rows if (t > 0) == (g > 0)) / n
+    mae = sum(abs(t - g) for _, t, g, *_ in rows) / n
+    out = {"n": n, "isabet": round(isa, 4), "mae": round(mae, 2)}
+    # YH-144: piyasa çizgisine göre beceri (lig karışımından etkilenmez). Negatif MAE farkı / pozitif isabet farkı = çizgiden iyi.
+    pm = [(t, g, c) for _, t, g, _, c in rows if c is not None]
+    if pm:
+        out["n_piyasa"] = len(pm)
+        out["mae_piyasa_fark"] = round(sum(abs(t - g) - abs(c - g) for t, g, c in pm) / len(pm), 3)
+        pf = [(t, g, c) for t, g, c in pm if c != 0]
+        if pf:
+            out["isabet_piyasa_fark"] = round(sum(((t > 0) == (g > 0)) - ((c > 0) == (g > 0)) for t, g, c in pf) / len(pf), 4)
+    return out
+
+
+def fb_dogru(x):
+    _, q, y, *_ = x
+    return max(range(3), key=lambda k: q[k]) == y
+
+
+def bk_dogru(x):
+    _, t, g, *_ = x
+    return (t > 0) == (g > 0)
+
+
+def std_isabet(son, onc, lig, dogru, nmin=5):
+    """YH-144: doğrudan standardizasyon. İki pencerede de ≥ nmin kaydı olan ligler; ağırlık iki pencerenin toplam payı.
+    Döner: (std_son, std_onc, kapsam_son, kapsam_onc) ya da None."""
+    from collections import defaultdict
+    a, b = defaultdict(list), defaultdict(list)
+    for x in son:
+        a[lig(x)].append(dogru(x))
+    for x in onc:
+        b[lig(x)].append(dogru(x))
+    ortak = [l for l in a if len(a[l]) >= nmin and len(b.get(l, [])) >= nmin]
+    if not ortak or not son or not onc:
+        return None
+    w = {l: len(a[l]) + len(b[l]) for l in ortak}
+    tw = sum(w.values())
+    ss = sum(w[l] / tw * (sum(a[l]) / len(a[l])) for l in ortak)
+    so = sum(w[l] / tw * (sum(b[l]) / len(b[l])) for l in ortak)
+    ks = sum(len(a[l]) for l in ortak) / len(son)
+    ko = sum(len(b[l]) for l in ortak) / len(onc)
+    return ss, so, ks, ko
 
 
 def yon(fark, esik, kucuk_iyi):
@@ -144,6 +199,17 @@ def main():
     onc30 = {"futbol": fb_metrik([x for x in fb if s1 < x[0] <= s0]),
              "basket": bk_metrik([x for x in bk if s1 < x[0] <= s0])}
 
+    # YH-144: lig karışımından arınmış (doğrudan standardize) isabet; iki pencere aynı lig ağırlığıyla.
+    pencere = {
+        "futbol": ([x for x in fb if s0 < x[0] <= bugun], [x for x in fb if s1 < x[0] <= s0], lambda x: x[3], fb_dogru),
+        "basket": ([x for x in bk if s0 < x[0] <= bugun], [x for x in bk if s1 < x[0] <= s0], lambda x: x[3], bk_dogru),
+    }
+    for alan, (ps, po, lg, dg) in pencere.items():
+        r = std_isabet(ps, po, lg, dg)
+        if r:
+            son30[alan]["isabet_std"], onc30[alan]["isabet_std"] = round(r[0], 4), round(r[1], 4)
+            son30[alan]["kapsam_std"], onc30[alan]["kapsam_std"] = round(r[2], 3), round(r[3], 3)
+
     def fk(alan, m):
         a, b = son30[alan].get(m), onc30[alan].get(m)
         return None if a is None or b is None else round(a - b, 4)
@@ -152,6 +218,12 @@ def main():
         "futbol": {m: fk("futbol", m) for m in ("isabet", "ll", "brier", "piyasa_fark_ll")},
         "basket": {m: fk("basket", m) for m in ("isabet", "mae")},
     }
+    # YH-144 ek farklar (mevcut alanlara dokunmadan, ayrı anahtarlar).
+    for alan, ms in (("futbol", ("isabet_std", "isabet_piyasa_fark")), ("basket", ("isabet_std", "mae_piyasa_fark", "isabet_piyasa_fark"))):
+        for m in ms:
+            v = fk(alan, m)
+            if v is not None:
+                fark[alan][m] = v
     # Gürültü eşikleri: ≈ 1 standart hata düzeyinde kaba sınırlar (karar değil, yalnız işaret).
     yonler = {
         "futbol_isabet": yon(fark["futbol"]["isabet"], 0.01, False),
@@ -160,10 +232,21 @@ def main():
         "basket_isabet": yon(fark["basket"]["isabet"], 0.01, False),
         "basket_mae": yon(fark["basket"]["mae"], 0.3, True),
     }
+    # YH-144: karışımdan arınmış yönler (boşta modu önceliği bunlardan okunur; ham yönler bilgi).
+    ek_yon = {
+        "futbol_isabet_std": (fark["futbol"].get("isabet_std"), 0.01, False),
+        "futbol_isabet_piyasaya_gore": (fark["futbol"].get("isabet_piyasa_fark"), 0.01, False),
+        "basket_isabet_std": (fark["basket"].get("isabet_std"), 0.01, False),
+        "basket_mae_piyasaya_gore": (fark["basket"].get("mae_piyasa_fark"), 0.3, True),
+        "basket_isabet_piyasaya_gore": (fark["basket"].get("isabet_piyasa_fark"), 0.01, False),
+    }
+    for k, (f, e, kucuk) in ek_yon.items():
+        if f is not None:
+            yonler[k] = yon(f, e, kucuk)
     cikti = {
         "v": 1,
         "guncelleme": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ"),
-        "aciklama": "Kilitli kayıtlardan başarı eğilimi (yalnız ölçüm). Futbol: gösterilen 1X2 açılış (ps, yoksa p); basket: kazanan ve skor farkı.",
+        "aciklama": "Kilitli kayıtlardan başarı eğilimi (yalnız ölçüm). Futbol: gösterilen 1X2 açılış (ps, yoksa p); basket: kazanan ve skor farkı. YH-144: isabet_std = iki pencerede aynı lig ağırlıklı (karışımdan arınmış) isabet; *_piyasa_fark = aynı maçlarda piyasaya (futbol oranı, basket ESPN çizgisi) göre beceri. Boşta modu önceliği bu alanlardan okunur.",
         "son30": son30,
         "onceki30": onc30,
         "fark": fark,
