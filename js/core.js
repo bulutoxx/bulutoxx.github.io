@@ -2681,10 +2681,21 @@ function showSport(s){
     if(h==="basket"||q.get("s")==="bk"||(!h&&!q.get("m")&&SPORT.get()==="bk")) showSport("bk"); },150);
 })();
 // Motor sayfası: basketbol karnesi
+// YH-146: Karne gizliyken basket.json açılışta Bülten'le yarışmasın — Bülten dolduktan sonra boşta (en geç 6 sn) yüklenir.
+// Hemen: başlangıç görünümü futbol dışı / KUPO'da açık basket bacağı var / alt menüde başka sekmeye geçildi.
+let _bkErt=0;
+function bkErtele(){ if(_bkErt||BK.data||BK.loading) return; _bkErt=1;
+  const git=()=>{ if(_bkErt===2) return; _bkErt=2; bkLoad(); };
+  try{ const h=(location.hash||"").slice(1); if(h&&!/^(bulten|tahmin)$/.test(h)) return git(); }catch(e){}
+  try{ const L=JSON.parse(localStorage.getItem("bx-kuponlar")||"[]"); if(Array.isArray(L)&&L.some(c=>c&&(c.items||[]).some(i=>i&&i.sp==="bk"&&i.ok==null))) return git(); }catch(e){}
+  document.addEventListener("click",e=>{ const b=e.target&&e.target.closest&&e.target.closest("nav.tabs button,[data-s=\"bk\"]"); if(b&&b.dataset.v!=="bulten"&&b.dataset.v!=="tahmin") git(); },{capture:true});
+  const t0=Date.now(), bos=()=>{ if(typeof requestIdleCallback==="function") requestIdleCallback(git,{timeout:1500}); else setTimeout(git,300); };
+  const bak=()=>{ if(_bkErt===2) return; const s=$("v-bulten"); if((s&&!s.hidden&&s.innerText.trim().length>200)||Date.now()-t0>4500) bos(); else setTimeout(bak,250); };
+  setTimeout(bak,250); setTimeout(git,6000); }
 const _rk3=renderKarne;
 renderKarne=function(){ _rk3(); const k=$("karne"); if(!k) return;
   const old=$("bkKarne"); if(old) old.remove();
-  const D=BK.data; if(!D){ bkLoad().then(d=>{ if(d && !$("v-karne").hidden) renderKarne(); }); return; }
+  const D=BK.data; if(!D){ if($("v-karne").hidden){ bkErtele(); return; } bkLoad().then(d=>{ if(d && !$("v-karne").hidden) renderKarne(); }); return; }
   const el=document.createElement("div"); el.className="panel"; el.id="bkKarne";
   const lgs=BK_ORDER.filter(l=>D.leagues[l]&&D.leagues[l].backtest);
   const lv=D.live&&D.live.all;
