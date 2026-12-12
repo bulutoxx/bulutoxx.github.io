@@ -8,7 +8,8 @@ Kaynaklar (depoda, türetilmiş):
   data/predlog.json    futbol lig maçları, kilitli açılış tahmini. Gösterilen 1X2 = ps (oranlı maç) yoksa p.
                        Sonuç = r [ev, dep] (yoksa maç bitmemiş). Kimlik başına tek kayıt (scripts/predlog_tekil.py).
   data/bk_predlog.json basket, kilitli skor tahmini ph / pa; sonuç r [ev, dep]. Kazanan isabeti = sign(ph − pa),
-                       skor farkı ortalama mutlak hatası (MAE).
+                       skor farkı ortalama mutlak hatası (MAE). YH-145: basket.gosterilen alt anahtarı istemcinin
+                       gösterdiği farkla (cp varsa cp.ph − cp.pa) aynı metrikleri verir.
 
 Çıktı: data/basari_trend.json
   haftalar[]  : hafta (pazartesi), futbol {n, isabet, ll, brier}, basket {n, isabet, mae}
@@ -84,7 +85,27 @@ def basket_satirlari():
         if fark_g == 0:
             continue
         gor.add(e.get("id"))
-        out.append((d, fark_t, fark_g, e.get("lg"), bk_cizgi(e)))
+        out.append((d, fark_t, fark_g, e.get("lg"), bk_cizgi(e), bk_gosterilen(e, fark_t)))
+    return out
+
+
+def bk_gosterilen(e, fark_t):
+    """YH-145: istemcinin gösterdiği fark (js/core.js bkPredict): piyasa çapası cp varsa cp.ph − cp.pa, yoksa kilitli."""
+    cp = e.get("cp")
+    if isinstance(cp, dict):
+        try:
+            return float(cp["ph"]) - float(cp["pa"]), True
+        except Exception:
+            pass
+    return fark_t, False
+
+
+def gosterilen_satirlari(rows):
+    """Basket satırlarını gösterilen farkla yeniden yazar (bk_metrik / std_isabet aynen kullanılır)."""
+    out = []
+    for x in rows:
+        g = x[5] if len(x) > 5 else (x[1], False)
+        out.append((x[0], g[0], x[2], x[3], x[4], g))
     return out
 
 
@@ -127,7 +148,7 @@ def bk_metrik(rows):
     mae = sum(abs(t - g) for _, t, g, *_ in rows) / n
     out = {"n": n, "isabet": round(isa, 4), "mae": round(mae, 2)}
     # YH-144: piyasa çizgisine göre beceri (lig karışımından etkilenmez). Negatif MAE farkı / pozitif isabet farkı = çizgiden iyi.
-    pm = [(t, g, c) for _, t, g, _, c in rows if c is not None]
+    pm = [(x[1], x[2], x[4]) for x in rows if x[4] is not None]
     if pm:
         out["n_piyasa"] = len(pm)
         out["mae_piyasa_fark"] = round(sum(abs(t - g) - abs(c - g) for t, g, c in pm) / len(pm), 3)
@@ -243,10 +264,31 @@ def main():
     for k, (f, e, kucuk) in ek_yon.items():
         if f is not None:
             yonler[k] = yon(f, e, kucuk)
+
+    # YH-145: gösterilen basket karnesi (cp varsa çapalı fark) — mevcut alanlara dokunmadan ayrı alt anahtar.
+    gs, go = gosterilen_satirlari(pencere["basket"][0]), gosterilen_satirlari(pencere["basket"][1])
+    for hedef, rows in ((son30, gs), (onc30, go)):
+        m = bk_metrik(rows)
+        m["n_cp"] = sum(1 for x in rows if x[5][1])
+        hedef["basket"]["gosterilen"] = m
+    r = std_isabet(gs, go, lambda x: x[3], bk_dogru)
+    if r:
+        son30["basket"]["gosterilen"]["isabet_std"], onc30["basket"]["gosterilen"]["isabet_std"] = round(r[0], 4), round(r[1], 4)
+    fg = {}
+    for m in ("isabet", "mae", "isabet_std", "mae_piyasa_fark", "isabet_piyasa_fark"):
+        a, b_ = son30["basket"]["gosterilen"].get(m), onc30["basket"]["gosterilen"].get(m)
+        if a is not None and b_ is not None:
+            fg[m] = round(a - b_, 4)
+    fark["basket_gosterilen"] = fg
+    for k, (m, e, kucuk) in {"basket_gosterilen_isabet_std": ("isabet_std", 0.01, False),
+                              "basket_gosterilen_mae_piyasaya_gore": ("mae_piyasa_fark", 0.3, True),
+                              "basket_gosterilen_isabet_piyasaya_gore": ("isabet_piyasa_fark", 0.01, False)}.items():
+        if fg.get(m) is not None:
+            yonler[k] = yon(fg[m], e, kucuk)
     cikti = {
         "v": 1,
         "guncelleme": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ"),
-        "aciklama": "Kilitli kayıtlardan başarı eğilimi (yalnız ölçüm). Futbol: gösterilen 1X2 açılış (ps, yoksa p); basket: kazanan ve skor farkı. YH-144: isabet_std = iki pencerede aynı lig ağırlıklı (karışımdan arınmış) isabet; *_piyasa_fark = aynı maçlarda piyasaya (futbol oranı, basket ESPN çizgisi) göre beceri. Boşta modu önceliği bu alanlardan okunur.",
+        "aciklama": "Kilitli kayıtlardan başarı eğilimi (yalnız ölçüm). Futbol: gösterilen 1X2 açılış (ps, yoksa p); basket: kazanan ve skor farkı. YH-144: isabet_std = iki pencerede aynı lig ağırlıklı (karışımdan arınmış) isabet; *_piyasa_fark = aynı maçlarda piyasaya (futbol oranı, basket ESPN çizgisi) göre beceri. Boşta modu önceliği bu alanlardan okunur. YH-145: basket.gosterilen = istemcinin gösterdiği fark (piyasa çapası cp varsa çapalı, yoksa kilitli; NBA istemci market.w harmanı kayda yazılmadığı için dahil değil) — ürün başarısı; ana basket alanları kilitli model becerisi.",
         "son30": son30,
         "onceki30": onc30,
         "fark": fark,

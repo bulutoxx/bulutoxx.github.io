@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""YH-144 birim denetimi: lig karışımından arınmış isabet ve piyasaya göre beceri (yapay veri)."""
+"""YH-144 / YH-145 birim denetimi: lig karışımından arınmış isabet ve piyasaya göre beceri (yapay veri)."""
 import os
 import sys
 from datetime import date
@@ -57,7 +57,24 @@ if b.bk_cizgi({"pz0": {"espn": {"spread": -4.5}}, "pz": {"espn": {"spread": -9}}
 if b.bk_cizgi({"pz": {"espn": {"ou": 150}}}) is not None:
     hata.append("bk_cizgi spread yokken None değil")
 
-print("basari_izle_test:", "GEÇTİ 7 / 7" if not hata else "KALDI")
+# (5) YH-145: gösterilen fark — cp'siz kayıtta kilitli ile birebir; cp'li kayıtta cp.ph − cp.pa; bozuk cp → kilitli.
+kayit = lambda **k: dict({"ph": 80, "pa": 70}, **k)
+if b.bk_gosterilen(kayit(), 10.0) != (10.0, False):
+    hata.append("cp'siz kayıt kilitli değil")
+if b.bk_gosterilen(kayit(cp={"ph": 75.5, "pa": 77}), 10.0) != (-1.5, True):
+    hata.append("cp'li kayıt cp farkı değil")
+for bozuk in ({"ph": None, "pa": 70}, {"ph": "x", "pa": 1}, {"p": 0.6}, "cp", None):
+    if b.bk_gosterilen(kayit(cp=bozuk), 10.0) != (10.0, False):
+        hata.append(f"bozuk cp kilitliye düşmedi: {bozuk!r}")
+rows = [(D, 5.0, 3.0 if i % 3 else -3.0, "A", 4.0 if i % 2 else None, (5.0, False)) for i in range(30)]
+if b.bk_metrik(b.gosterilen_satirlari(rows)) != b.bk_metrik(rows):
+    hata.append("cp'siz satırlarda gösterilen metrik kilitli ile birebir değil")
+rows_cp = [(D, 5.0, 3.0, "A", None, (-2.0, True))]
+g = b.gosterilen_satirlari(rows_cp)[0]
+if g[1] != -2.0 or b.bk_metrik([g])["isabet"] != 0.0:
+    hata.append(f"cp'li satır gösterilen farkla ölçülmedi: {g}")
+
+print("basari_izle_test:", "GEÇTİ 12 / 12" if not hata else "KALDI")
 for h in hata:
     print(" -", h)
 sys.exit(1 if hata else 0)
