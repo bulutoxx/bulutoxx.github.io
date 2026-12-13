@@ -944,10 +944,10 @@ const Live=(()=>{
     const r=await fetch(`https://site.api.espn.com/apis/site/v2/sports/soccer/${ESPN[lg]}/scoreboard?dates=${ymd(dayOff)}`,{cache:"no-store"});
     if(!r.ok) throw new Error(r.status); const j=await r.json(); return (j.events||[]).map(e=>parse(e,lg)).filter(Boolean);
   }
-  async function refresh(full){
+  async function refresh(full,ilk){
     if(loading) return; loading=true;
     const lgs=PREFS.leagues.filter(l=>ESPN[l]);
-    const want = full||visible||firstLoad ? lgs : [...new Set(Object.values(events).filter(e=>(fav.has(e.id)||PREFS.allLive)&&e.state==="in").map(e=>e.lg))];
+    const want = ilk&&!visible ? lgs.filter(l=>ilk.has(l)) : full||visible||firstLoad ? lgs : [...new Set(Object.values(events).filter(e=>(fav.has(e.id)||PREFS.allLive)&&e.state==="in").map(e=>e.lg))];
     if(!want.length){ loading=false; return; }
     const res=await Promise.allSettled(want.map(fetchLg));
     let ok=0;
@@ -957,6 +957,15 @@ const Live=(()=>{
     failed = ok ? 0 : failed+1;
     firstLoad=false; loading=false; render(); badge();
     if(typeof window.onLiveUpdate==="function") try{ window.onLiveUpdate(events); }catch(e){}
+  }
+  // YH-147: Canlı ekranı gizliyken ilk yükleme Pick.loadEspn (YH-76) süzgeciyle: −2 / +3 gün içinde fikstürü olan ligler + Avrupa kupaları.
+  // FIXTURES en çok 5 sn beklenir; boşsa ya da süzgeç boşsa null → eskisi gibi tüm ligler.
+  async function ilkLigler(){
+    let F=[]; for(let i=0;i<50;i++){ try{ F=FIXTURES; }catch(e){ F=[]; } if(visible||(F&&F.length)) break; await new Promise(r=>setTimeout(r,100)); }
+    if(visible||!F||!F.length) return null;
+    const now=Date.now(), s=new Set(F.filter(f=>{ const dd=Date.parse(f.d)-now; return dd>-2*864e5&&dd<3*864e5; }).map(f=>f.lg));
+    ["ucl","uel","uecl"].forEach(l=>s.add(l));
+    return PREFS.leagues.some(l=>ESPN[l]&&s.has(l)) ? s : null;
   }
   function detect(e){
     if(dayOff!==0) return;
@@ -1031,7 +1040,7 @@ const Live=(()=>{
     show(){ visible=true; render(); refresh(true).then(schedule); },
     hide(){ visible=false; schedule(); },
     refresh,
-    start(){ refresh(true).then(schedule); },
+    start(){ ilkLigler().then(ilk=>refresh(true,ilk).then(()=>{ if(ilk&&visible) return refresh(true); })).then(schedule); },   // YH-147: gizliyken ilk yükleme yalnız yakın fikstürlü ligler
     events:()=>events
   };
 })();
