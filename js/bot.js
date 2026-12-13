@@ -222,6 +222,7 @@
     for(const x of L){ if(sel.length>=n) break; const k=cpKey(x.m); if(seen.has(k)) continue; seen.add(k); sel.push(x); }
     const odd=E.target||/\boran\w*/.test(N(raw))&&/kupon|liste|kombin/.test(N(raw));
     const pre=odd?`OXXai bir şans oyunu aracı değil${botName()}; hedef orana göre liste kurmuyorum. Bunun yerine <b>birlikte tutma olasılığı en yüksek</b> ${n} maçı seçtim:<br>`:"";
+    if(sel.length===1&&n>=2){ const tek=sel[0]; return {html:`${pre}${esc(whenLbl(E))}${lgTxt(E)?" ("+esc(lgTxt(E))+")":""}${E.market?" "+MKN[E.market]:""} için listeye koyacak kadar sağlam yalnız 1 maç var${botName()}; ikinci maçı zorlamıyorum. Tek seçim olarak 👇${tek.mo?MO_NOTE:""}${cards(sel)}<small class="v69-g">Zayıf maçla liste uzatmak tutma olasılığını düşürür; başka gün ya da lig de deneyebiliriz.</small>`,chips:["Neden bunlar?"].concat(dayChips(E)),pre:sel}; }   // YH-150: tek sağlam maç boş ret yerine gösterilir
     if(sel.length<2) return {html:`${pre}${esc(whenLbl(E))}${lgTxt(E)?" ("+esc(lgTxt(E))+")":""}${E.market?" "+MKN[E.market]:""} için listeye koyacak kadar sağlam maç bulamadım${botName()}. Başka gün ya da lig deneyelim mi?`,chips:dayChips(E).concat(["Canlı"]),pre:[]};
     const p=sel.reduce((a,x)=>a*x.R.cp,1);
     return {html:`${pre}İşte ${sel.length} maçlık tahmin listen${botName()} 📋${sel.some(x=>x.mo)?MO_NOTE:""}${E.day||lgTxt(E)||E.market?` (${esc([E.day?E.day.label:"",lgTxt(E),E.market?MKN[E.market]:""].filter(Boolean).join(" · "))})`:""}${cards(sel)}

@@ -168,7 +168,9 @@ async function needs(p, convs) {
           else any = Pick.list().some(m => { const t = m.dt.getTime(); return !m.started && t >= f && t < f + D; }); }
         if (!any) return false; }
       if (n.lg) { let from = now, to = now + 4 * D; if (n.day) { const k = +n.day.slice(1); from = Math.max(now, d0(T) + k * D); to = d0(T) + (k + 1) * D; }
-        let L = []; try { L = botPre({ lg: n.lg, from, to }); } catch (e) { } if (!L.length) return false; }
+        let L = []; try { L = botPre({ lg: n.lg, from, to }); } catch (e) { } if (!L.length) return false;
+        // YH-150: lig sınırlı liste testi ancak ligde istenen sayıda farklı sağlam maç varsa anlamlı (bot zayıf maçla liste doldurmaz)
+        if (n.min && new Set(L.map(x => x.m.lg + "|" + x.m.h + "|" + x.m.a)).size < n.min) return false; }
       return true; };
     return list.map(ns => ns.every(ok1));
   }, list);
