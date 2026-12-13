@@ -74,7 +74,27 @@ g = b.gosterilen_satirlari(rows_cp)[0]
 if g[1] != -2.0 or b.bk_metrik([g])["isabet"] != 0.0:
     hata.append(f"cp'li satır gösterilen farkla ölçülmedi: {g}")
 
-print("basari_izle_test:", "GEÇTİ 12 / 12" if not hata else "KALDI")
+# (6) YH-148: istemci oran harmanı (cp yoksa, spread + ou > 0 ve o günün w'si varsa).
+from datetime import date as _d
+oran = {"pz": {"espn": {"spread": -6.0, "ou": 150.0}}}
+if b.bk_gosterilen(kayit(**oran), 10.0, 1.0) != (6.0, "oran"):
+    hata.append("w = 1 oranlı kayıt −spread değil")
+if b.bk_gosterilen(kayit(**oran), 10.0, 0.5) != (8.0, "oran"):
+    hata.append("w = 0,5 harmanı yarı yarıya değil")
+if b.bk_gosterilen(kayit(cp={"ph": 75.5, "pa": 77}, **oran), 10.0, 1.0) != (-1.5, True):
+    hata.append("cp oran harmanından öncelikli değil")
+for k in ({"pz": {"espn": {"spread": -6.0}}}, {"pz": {"espn": {"spread": -6.0, "ou": 0}}}, {"pz": {"espn": {"spread": None, "ou": 150}}}, {}):
+    if b.bk_gosterilen(kayit(**k), 10.0, 1.0) != (10.0, False):
+        hata.append(f"eksik oran kilitliye düşmedi: {k!r}")
+if b.bk_gosterilen(kayit(**oran), 10.0, None) != (10.0, False):
+    hata.append("w yokken kilitliye düşmedi")
+if b.bk_gosterilen(kayit(odds={"spread": 3.0, "ou": 140}), 10.0, 1.0) != (-3.0, "oran"):
+    hata.append("pz yokken odds kullanılmadı")
+wt = [(_d(2026, 11, 1), 0.5), (_d(2026, 12, 9), 1.0)]
+if b.w_gun(wt, _d(2026, 10, 31)) is not None or b.w_gun(wt, _d(2026, 12, 8)) != 0.5 or b.w_gun(wt, _d(2026, 12, 9)) != 1.0 or b.w_gun(wt, _d(2027, 1, 1)) != 1.0:
+    hata.append("w_gun gün ≤ maç günü en son seçimi yanlış")
+
+print("basari_izle_test:", "GEÇTİ 19 / 19" if not hata else "KALDI")
 for h in hata:
     print(" -", h)
 sys.exit(1 if hata else 0)
