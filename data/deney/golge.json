@@ -1,6 +1,47 @@
 {
- "adaylar": {},
- "guncelleme": "2026-12-13T14:47Z",
+ "adaylar": {
+  "bk_piyasa:pro": {
+   "aday": {
+    "anahtar": "bk_piyasa:pro",
+    "tur": "bk_piyasa",
+    "alan": "basket",
+    "yol": [
+     "bk_piyasa",
+     "pro"
+    ],
+    "deger": true,
+    "stratejiler": [
+     "bk_en_olasi"
+    ],
+    "sinyal": {
+     "n": 397,
+     "z": -3.32,
+     "fark_ll": -0.0352,
+     "ga": [
+      -0.0556,
+      -0.0141
+     ],
+     "kaynak": "data/bk_piyasa.json (kilitli basket tahmini × maç öncesi piyasa)"
+    },
+    "aciklama": "basket NBA · WNBA · G League · NBL: model + piyasa harmanı log-kaybını -0.0352 düşürüyor → piyasa çapası üretime"
+   },
+   "m": 44,
+   "alfa": 0.05,
+   "baslangic": "20261213T2253Z",
+   "baslangic_gun": "2026-12-14",
+   "ilk": {
+    "karar": "kabul",
+    "neden": "tüm kapılar geçildi",
+    "fark": 0.0393,
+    "alt_sinir": 0.0242,
+    "n_taban": 116,
+    "n_aday": 116,
+    "alfa": 0.05
+   },
+   "olcumler": []
+  }
+ },
+ "guncelleme": "2026-12-13T22:55Z",
  "kurallar": {
   "giris": "lab/oxx_ogren.sina kapısı (zaman sıralı seçim/sınama, gün bootstrap'ı, alfa yatırımı α_t, Altın/güçlü koruması)",
   "golge": "en az 3 gün ve 3 ölçüm; tam veride ret ya da gölge sonrası günlerde fark < 0 (n ≥ 10) → geri çekilir",

@@ -2,7 +2,7 @@
  "v": 1,
  "sayac": {
   "futbol-2026": 144,
-  "basket-2026": 43
+  "basket-2026": 44
  },
  "kayitlar": [
   {
@@ -20143,9 +20143,72 @@
    "sure_sn": 5.1,
    "karar": "ret",
    "neden": "seçim diliminde iyileşme yok; sınama alt sınırı ≤ 0 (α=0.0000)"
+  },
+  {
+   "tarih": "2026-12-14",
+   "anahtar": "bk_piyasa:pro",
+   "tur": "bk_piyasa",
+   "alan": "basket",
+   "aciklama": "basket NBA · WNBA · G League · NBL: model + piyasa harmanı log-kaybını -0.0352 düşürüyor → piyasa çapası üretime",
+   "sinyal": {
+    "n": 397,
+    "z": -3.32,
+    "fark_ll": -0.0352,
+    "ga": [
+     -0.0556,
+     -0.0141
+    ],
+    "kaynak": "data/bk_piyasa.json (kilitli basket tahmini × maç öncesi piyasa)"
+   },
+   "deger": true,
+   "uygulandi": false,
+   "kaynak": "surekli-deney",
+   "olcut": "log-kaybı iyileşmesi (model → model+piyasa harmanı)",
+   "alfa": 0.05,
+   "alfa_ham": 0.05,
+   "deneme_no": 44,
+   "test_yapildi": true,
+   "istatistik_gecti": true,
+   "secim": {
+    "gun": [
+     "2026-10-24",
+     "2026-11-25"
+    ],
+    "fark": 0.0335,
+    "taban": {
+     "n": 281,
+     "ll": 0.6413
+    },
+    "aday": {
+     "n": 281,
+     "ll": 0.6078
+    }
+   },
+   "sinama": {
+    "gun": [
+     "2026-11-26",
+     "2026-12-13"
+    ],
+    "fark": 0.0393,
+    "alt_sinir": 0.0242,
+    "bootstrap_B": 2000,
+    "taban": {
+     "n": 116,
+     "ll": 0.7272
+    },
+    "aday": {
+     "n": 116,
+     "ll": 0.688
+    }
+   },
+   "koruma": {},
+   "servet_sonra": 1.51127669,
+   "sure_sn": 0.7,
+   "karar": "golge",
+   "neden": "kapı geçildi → gölge ölçüme alındı (henüz uygulanmadı)"
   }
  ],
- "guncelleme": "2026-12-13T18:31Z",
+ "guncelleme": "2026-12-13T22:55Z",
  "kurallar": {
   "gecelik_aday": 3,
   "secim_sinama": "günler 2/3 seçim, 1/3 sınama (ileriye dönük sanal oynatma, bu yılın maçları)",
@@ -20174,9 +20237,9 @@
    "kesif_kabul": 2
   },
   "bk_piyasa-2026": {
-   "servet": 1.46127669,
-   "test": 32,
-   "kesif_kabul": 30
+   "servet": 1.51127669,
+   "test": 33,
+   "kesif_kabul": 31
   }
  }
 }
