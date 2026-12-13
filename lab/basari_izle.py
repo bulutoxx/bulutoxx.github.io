@@ -9,7 +9,8 @@ Kaynaklar (depoda, türetilmiş):
                        Sonuç = r [ev, dep] (yoksa maç bitmemiş). Kimlik başına tek kayıt (scripts/predlog_tekil.py).
   data/bk_predlog.json basket, kilitli skor tahmini ph / pa; sonuç r [ev, dep]. Kazanan isabeti = sign(ph − pa),
                        skor farkı ortalama mutlak hatası (MAE). YH-145: basket.gosterilen alt anahtarı istemcinin
-                       gösterdiği farkla (cp varsa cp.ph − cp.pa) aynı metrikleri verir.
+                       gösterdiği farkla (cp varsa cp.ph − cp.pa) aynı metrikleri verir. YH-148: cp yoksa oranlı
+                       maçta istemci harmanı (1 − w)·kilitli + w·(−spread), w = data/bk_market_w.json (gün başına market.w).
 
 Çıktı: data/basari_trend.json
   haftalar[]  : hafta (pazartesi), futbol {n, isabet, ll, brier}, basket {n, isabet, mae}
@@ -72,7 +73,7 @@ def futbol_satirlari():
 
 
 def basket_satirlari():
-    out, gor = [], set()
+    out, gor, wt = [], set(), w_tablosu()
     for e in oku("bk_predlog.json") or []:
         r, d = e.get("r"), gun(e.get("d"))
         if not d or not isinstance(r, list) or len(r) != 2 or e.get("id") in gor:
@@ -85,18 +86,81 @@ def basket_satirlari():
         if fark_g == 0:
             continue
         gor.add(e.get("id"))
-        out.append((d, fark_t, fark_g, e.get("lg"), bk_cizgi(e), bk_gosterilen(e, fark_t)))
+        out.append((d, fark_t, fark_g, e.get("lg"), bk_cizgi(e), bk_gosterilen(e, fark_t, w_gun(wt, d))))
     return out
 
 
-def bk_gosterilen(e, fark_t):
-    """YH-145: istemcinin gösterdiği fark (js/core.js bkPredict): piyasa çapası cp varsa cp.ph − cp.pa, yoksa kilitli."""
+def w_tablosu():
+    """YH-148: data/bk_market_w.json gün → istemci oran harmanı ağırlığı (market.w); sıralı [(gün, w)]."""
+    d = oku("bk_market_w.json")
+    g = d.get("gunler") if isinstance(d, dict) else None
+    out = []
+    for k, v in (g or {}).items():
+        d = gun(k)
+        try:
+            w = float(v)
+        except Exception:
+            continue
+        if d and 0 <= w <= 1:
+            out.append((d, w))
+    return sorted(out)
+
+
+def w_gun(wt, d):
+    """Gün ≤ d olan en son w; yoksa None (harman uygulanmaz → kilitli)."""
+    w = None
+    for g, v in wt or []:
+        if g <= d:
+            w = v
+        else:
+            break
+    return w
+
+
+def bk_oran(e):
+    """İstemci bkPredict'in f.odds koşulu: spread sayısal ve ou > 0. Kayıtta pz.espn (son görülen), yoksa odds."""
+    for od in (((e.get("pz") or {}).get("espn")) if isinstance(e.get("pz"), dict) else None, e.get("odds")):
+        if not isinstance(od, dict):
+            continue
+        try:
+            sp, ou = od.get("spread"), od.get("ou")
+            if sp is not None and ou and float(ou) > 0:
+                return float(sp)
+        except Exception:
+            continue
+    return None
+
+
+def bk_dosya_w_ekle():
+    """YH-148: bugünün data/basket.json market.w değerini data/bk_market_w.json'a yazar (yalnız ölçüm)."""
+    b = oku("basket.json")
+    if not isinstance(b, dict):
+        return
+    w = (b.get("market") or {}).get("w")
+    w = 0.5 if w is None else w
+    yol = os.path.join(DATA, "bk_market_w.json")
+    d = oku("bk_market_w.json")
+    if not isinstance(d, dict):
+        d = {"v": 1, "gunler": {}}
+    d.setdefault("gunler", {})[datetime.now(timezone.utc).date().isoformat()] = w
+    with open(yol, "w", encoding="utf-8") as f:
+        json.dump(d, f, ensure_ascii=False, indent=0)
+
+
+def bk_gosterilen(e, fark_t, w=None):
+    """YH-145: istemcinin gösterdiği fark (js/core.js bkPredict): piyasa çapası cp varsa cp.ph − cp.pa (bayrak True).
+    YH-148: cp yoksa ve oran (spread + ou) ile o günün market.w'si varsa (1 − w)·kilitli + w·(−spread) (bayrak "oran");
+    yoksa kilitli (bayrak False)."""
     cp = e.get("cp")
     if isinstance(cp, dict):
         try:
             return float(cp["ph"]) - float(cp["pa"]), True
         except Exception:
             pass
+    if w is not None:
+        sp = bk_oran(e)
+        if sp is not None:
+            return (1 - w) * fark_t + w * (-sp), "oran"
     return fark_t, False
 
 
@@ -269,7 +333,8 @@ def main():
     gs, go = gosterilen_satirlari(pencere["basket"][0]), gosterilen_satirlari(pencere["basket"][1])
     for hedef, rows in ((son30, gs), (onc30, go)):
         m = bk_metrik(rows)
-        m["n_cp"] = sum(1 for x in rows if x[5][1])
+        m["n_cp"] = sum(1 for x in rows if x[5][1] is True)
+        m["n_oran"] = sum(1 for x in rows if x[5][1] == "oran")
         hedef["basket"]["gosterilen"] = m
     r = std_isabet(gs, go, lambda x: x[3], bk_dogru)
     if r:
@@ -288,7 +353,7 @@ def main():
     cikti = {
         "v": 1,
         "guncelleme": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ"),
-        "aciklama": "Kilitli kayıtlardan başarı eğilimi (yalnız ölçüm). Futbol: gösterilen 1X2 açılış (ps, yoksa p); basket: kazanan ve skor farkı. YH-144: isabet_std = iki pencerede aynı lig ağırlıklı (karışımdan arınmış) isabet; *_piyasa_fark = aynı maçlarda piyasaya (futbol oranı, basket ESPN çizgisi) göre beceri. Boşta modu önceliği bu alanlardan okunur. YH-145: basket.gosterilen = istemcinin gösterdiği fark (piyasa çapası cp varsa çapalı, yoksa kilitli; NBA istemci market.w harmanı kayda yazılmadığı için dahil değil) — ürün başarısı; ana basket alanları kilitli model becerisi.",
+        "aciklama": "Kilitli kayıtlardan başarı eğilimi (yalnız ölçüm). Futbol: gösterilen 1X2 açılış (ps, yoksa p); basket: kazanan ve skor farkı. YH-144: isabet_std = iki pencerede aynı lig ağırlıklı (karışımdan arınmış) isabet; *_piyasa_fark = aynı maçlarda piyasaya (futbol oranı, basket ESPN çizgisi) göre beceri. Boşta modu önceliği bu alanlardan okunur. YH-145: basket.gosterilen = istemcinin gösterdiği fark (piyasa çapası cp varsa çapalı, yoksa kilitli; YH-148: cp yoksa oranlı maçta o günün market.w harmanı, data/bk_market_w.json) — ürün başarısı; ana basket alanları kilitli model becerisi.",
         "son30": son30,
         "onceki30": onc30,
         "fark": fark,
@@ -298,6 +363,7 @@ def main():
     if kuru:
         print(json.dumps({k: cikti[k] for k in ("son30", "onceki30", "fark", "yon")}, ensure_ascii=False, indent=1))
         return
+    bk_dosya_w_ekle()
     with open(os.path.join(DATA, "basari_trend.json"), "w", encoding="utf-8") as f:
         json.dump(cikti, f, ensure_ascii=False, separators=(",", ":"))
     print(f"basari_trend: futbol son30 {son30['futbol']} · basket son30 {son30['basket']} · yön {yonler}")
