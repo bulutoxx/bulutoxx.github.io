@@ -1853,11 +1853,19 @@ const Pick={ extra:{}, loaded:false,
     const yday=new Date(Date.now()-864e5).toLocaleDateString("sv-SE",{timeZone:"Europe/Istanbul"}).replace(/-/g,"");
     // YH-76: (lig, gün) sayfası yalnız gerekince yeniden istenir — canlı maç varsa ya da bir maçın başlamasına ≤ 15 dk kaldıysa her turda;
     // yoksa (boş gün, bitmiş maçlar, saatler sonraki maçlar) en geç 30 dk'da bir ya da ilk maçtan 15 dk önce. İlk açılışta hepsi istenir.
+    // YH-149: iki aşama — (A) bugün (+ Amerika liglerinde ABD dünü) hemen işlenir ve döner; (B) yarın A bittikten sonra arka planda.
+    if(this.bg){ try{ await this.bg; }catch(e){} }
     const now0=Date.now(), DUE=this.due||(this.due={});
-    const jobs=[]; for(const lg of lgs) for(const d of (AMER.has(lg)?[yday,...days]:days)){ const key=lg+"|"+d; if(DUE[key]&&now0<DUE[key]) continue;
+    const iste=ds=>{ const jobs=[]; for(const lg of lgs) for(const d of ds(lg)){ const key=lg+"|"+d; if(DUE[key]&&now0<DUE[key]) continue;
       jobs.push(fetch(`https://site.api.espn.com/apis/site/v2/sports/soccer/${ESPN[lg]}/scoreboard?dates=${d}`,{cache:"no-store"})
-      .then(r=>r.ok?r.json():null).then(j=>({lg,j,key})).catch(()=>null)); }
-    const res=await Promise.all(jobs);
+      .then(r=>r.ok?r.json():null).then(j=>({lg,j,key})).catch(()=>null)); } return Promise.all(jobs); };
+    this.isle(await iste(lg=>AMER.has(lg)?[yday,days[0]]:[days[0]]), now0);
+    this.loaded=true;
+    this.bg=iste(()=>[days[1]]).then(res=>{ this.isle(res, now0); try{ if(typeof renderBulten==="function"&&!$("v-bulten").hidden) renderBulten(); }catch(e){} })
+      .catch(()=>{}).finally(()=>{ this.bg=null; });
+  },
+  isle(res, now0){
+    const DUE=this.due||(this.due={});
     for(const x of res){ if(!x||!x.j) continue;
       let due=now0+18e5; for(const ev of x.j.events||[]){ const st=(ev.status&&ev.status.type&&ev.status.type.state)||"pre";
         if(st==="in"){ due=0; break; } if(st==="pre"){ const t=Date.parse(ev.date); due=isFinite(t)?Math.min(due,t-9e5):0; } }
@@ -1870,7 +1878,6 @@ const Pick={ extra:{}, loaded:false,
         h:H.team.displayName, a:A.team.displayName, hl:H.team.logo||"", al:A.team.logo||"", hs:H.score===""?null:+H.score, as:A.score===""?null:+A.score};
       if(H.team.logo) LIVE_LOGOS.set(norm(H.team.displayName),H.team.logo); if(A.team.logo) LIVE_LOGOS.set(norm(A.team.displayName),A.team.logo);
     } }
-    this.loaded=true;
   },
   list(){
     const now=Date.now(), out=[], seen=new Set();
