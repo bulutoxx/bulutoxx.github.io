@@ -1080,8 +1080,18 @@ function bestTeamName(n){
   const t=findTeam(n); if(t) return t.name;
   const q=norm(n), words=q.split(" ").filter(w=>w.length>2);
   const {best, bs}=_btHizli(q, words, allTeams());
-  return bs>=2 ? best.name : n;
+  return bs>=2 && _btMakul(q, best) ? best.name : n;
 }
+// YH-151: bulanık eşleme yalnız makulse kabul — kısa anahtar ("gs", "az") ya da genel kelime ("united", "stars") yanlış takıma bağlamasın
+const _BT_GENEL=new Set("fc cf sc ac afc fk sk nk club united utd city town sport sports sporting stars star green real athletic atletico athletico inter wanderers rangers rovers villa rayo cska dinamo dynamo deportivo union olympic olympique racing county albion academy the".split(" "));
+function _btAyirt(w){ return w.length>=4 && !_BT_GENEL.has(w) && !/^\d+$/.test(w); }
+function _btMakul(q, t){ if(!t || !Array.isArray(t.keys)) return false;
+  const qw=q.split(" ").filter(Boolean), qa=new Set(qw.filter(_btAyirt)), Q=" "+qw.join(" ")+" ";
+  for(const k of t.keys){ const kw=String(k||"").split(" ").filter(Boolean); if(!kw.length) continue; const K=" "+kw.join(" ")+" ";
+    if(K===Q) return true;
+    if((Q.includes(K) || K.includes(Q)) && (Q.includes(K) ? kw : qw).some(_btAyirt)) return true;
+    if(kw.some(w=>qa.has(w))) return true; }
+  return false; }
 function predictFromLive(ev){
   try{ LIVECTX = ev && ev.state==="in" ? {h:bestTeamName(ev.h), a:bestTeamName(ev.a), id:ev.id, lg:ev.lg} : null; }catch(e){}
   $("hn").value=bestTeamName(ev.h); $("an").value=bestTeamName(ev.a);
