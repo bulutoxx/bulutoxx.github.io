@@ -1079,9 +1079,29 @@ function _btHizli(q, words, list){
 function bestTeamName(n){
   const t=findTeam(n); if(t) return t.name;
   const q=norm(n), words=q.split(" ").filter(w=>w.length>2);
+  const ks=_btKisaltma(q, allTeams()); if(ks) return ks.name;
   const {best, bs}=_btHizli(q, words, allTeams());
   return bs>=2 && _btMakul(q, best) && !_btUlkeYedekRet(q, best) && !_btCelisRet(q, best) ? best.name : n;
 }
+// YH-154: kısaltma eşdeğerliği — "dundee utd" ~ "dundee united", "sheffield wednesday" ~ "sheffield weds". Aynı kelime sayısı (≥ 2),
+// her kelime eşit ya da kısaltma (kısa ≥ 3 harf, ilk harf aynı, uzunun harf alt dizisi), en az bir ayırt edici kelime birebir,
+// en az bir kısaltma; tek takım çıkarsa ve ülke / yedek reddi yoksa o takım.
+function _btKisaltmaMi(s, l){ if(s.length<3 || s.length>=l.length || s[0]!==l[0]) return false; let j=0; for(const c of l){ if(c===s[j]) j++; if(j===s.length) return true; } return false; }
+function _btKisaltma(q, list){ try{
+  const qw=q.split(" ").filter(Boolean); if(qw.length<2) return null;
+  const D=_btDizin(list); if(!D.ok) return null;
+  const aday=new Set(); for(const w of qw) if(_btAyirt(w)){ const ix=D.kel.get(w); if(ix) for(const i of ix) aday.add(i); }
+  const bulunan=new Set();
+  for(const i of aday){ const kw=D.K[i].split(" ").filter(Boolean); if(kw.length!==qw.length) continue;
+    let ok=true, ayn=false, kis=false;
+    for(let j=0;j<qw.length;j++){ const a=qw[j], b=kw[j];
+      if(a===b){ if(_btAyirt(a)) ayn=true; continue; }
+      if(_btKisaltmaMi(a,b) || _btKisaltmaMi(b,a)){ kis=true; continue; }
+      ok=false; break; }
+    if(ok && ayn && kis) bulunan.add(D.T[i]); }
+  if(bulunan.size!==1) return null;
+  const t=[...bulunan][0]; return _btUlkeYedekRet(q, t) ? null : t;
+}catch(e){ return null; } }
 // YH-151: bulanık eşleme yalnız makulse kabul — kısa anahtar ("gs", "az") ya da genel kelime ("united", "stars") yanlış takıma bağlamasın
 const _BT_GENEL=new Set("fc cf sc ac afc fk sk nk club united utd city town sport sports sporting stars star green real athletic atletico athletico inter wanderers rangers rovers villa rayo cska dinamo dynamo deportivo union olympic olympique racing county albion academy the".split(" "));
 function _btAyirt(w){ return w.length>=4 && !_BT_GENEL.has(w) && !/^\d+$/.test(w); }
