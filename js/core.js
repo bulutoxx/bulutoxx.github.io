@@ -1079,6 +1079,7 @@ function _btHizli(q, words, list){
 function bestTeamName(n){
   const t=findTeam(n); if(t) return t.name;
   const q=norm(n), words=q.split(" ").filter(w=>w.length>2);
+  if(/ k$/.test(q)) return _btKadin(q) || n;   // YH-155: iddaa kadın takımı "(K)" yalnız kadın liginde aranır
   const {best, bs}=_btHizli(q, words, allTeams());
   return bs>=2 && _btMakul(q, best) && !_btUlkeYedekRet(q, best) && !_btCelisRet(q, best) ? best.name : n;
 }
@@ -1118,6 +1119,19 @@ function _btUlkeYedekRet(q, t){ try{
   const kw=new Set(); for(const k of (t.keys||[])) for(const w of String(k||"").split(" ")) kw.add(w);
   for(const m of isr){ if(kw.has(m)) continue; if(_BT_KADIN.has(m) && _BT_KADINLIG.has(t.lg)) continue; return true; }
   return false; }catch(e){ return false; } }
+// YH-155: "(K)" ekli kadın takımı adı → yalnız kadın ligi takımları; anahtarın lig eki atılır; tam ya da genel kelimesiz eşitlik; tek aday + ülke uyumu
+const _BT_KGENEL=new Set([..._BT_GENEL, "cd","sd","ud","sl","as"]);
+function _btKadin(q){ try{
+  const q0=q.replace(/ k$/,"").trim(); if(!q0) return null;
+  const sade=x=>x.split(" ").filter(w=>w && !_BT_KGENEL.has(w)).join(" "), q1=sade(q0), cc=_btCc(q);
+  const bul=new Set();
+  for(const t of allTeams()){ if(!t || !_BT_KADINLIG.has(t.lg) || !Array.isArray(t.keys)) continue;
+    for(const k of t.keys){ let b=String(k||"").trim(); if(b.endsWith(" "+t.lg)) b=b.slice(0, -t.lg.length-1).trim(); if(!b) continue;
+      if(b===q0 || (q1 && sade(b)===q1)){ bul.add(t); break; } } }
+  if(bul.size!==1) return null; const t=[...bul][0], U=_BT_ULKE[t.lg];
+  if(U && cc && !U.has(cc)) return null;
+  return t.name;
+}catch(e){ return null; } }
 // YH-153: bulanık adayda iki ek ret — (a) ad ve aday, ortak kelimenin dışında birbiriyle çelişen ayırt edici kelime taşıyor
 // (Warta Poznan → Lech Poznan, Eintracht Trier → Eintracht Frankfurt, Frankfurt 1899 → Eintracht Frankfurt; adın sayısı da
 // ayırt edici sayılır); (b) ad "(A)" amatör / yedek işaretiyle bitiyor. İlk 3 harfi ortak kelimeler eş sayılır (Münih ~ München).
