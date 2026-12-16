@@ -1,13 +1,32 @@
 {
  "v": 1,
- "surum": "2026-11-27.1",
+ "surum": "2026-12-17.3",
  "aciklama": "OXXai kupon stratejilerinin öğrenilmiş ayarları (yalnız varsayılandan farklı olanlar). Yazar: lab/oxx_ogren.py. Okur: scripts/oxx_kupon.py. Motorun model.json ayarlarına dokunulmaz.",
  "params": {
   "bk_piyasa": {
-   "kolej": true
+   "kolej": true,
+   "pro": true
   }
  },
- "izlenen": [],
+ "izlenen": [
+  {
+   "anahtar": "bk_piyasa:pro",
+   "anahtar_yol": [
+    "bk_piyasa",
+    "pro"
+   ],
+   "onceki": "__yok__",
+   "yeni": true,
+   "stratejiler": [
+    "bk_en_olasi"
+   ],
+   "alan": "basket",
+   "tur": "bk_piyasa",
+   "kabul_tarihi": "2026-12-17",
+   "yeniden_sinama": "2026-12-31",
+   "kaynak": "surekli-deney"
+  }
+ ],
  "gecmis": [
   {
    "tarih": "2026-11-27",
@@ -24,6 +43,17 @@
    "tarih": "2026-12-11",
    "olay": "kalici",
    "anahtar": "bk_piyasa:kolej"
+  },
+  {
+   "tarih": "2026-12-17",
+   "olay": "kabul",
+   "anahtar": "bk_piyasa:pro",
+   "yol": [
+    "bk_piyasa",
+    "pro"
+   ],
+   "onceki": "__yok__",
+   "yeni": true
   }
  ]
 }

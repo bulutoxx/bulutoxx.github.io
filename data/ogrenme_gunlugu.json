@@ -20754,9 +20754,32 @@
    "karar": "ret",
    "neden": "seçim diliminde iyileşme yok; sınama alt sınırı ≤ 0 (α=0.0000)",
    "servet_sonra": 1e-08
+  },
+  {
+   "tarih": "2026-12-17",
+   "anahtar": "bk_piyasa:pro",
+   "tur": "bk_piyasa",
+   "alan": "basket",
+   "aciklama": "basket NBA · WNBA · G League · NBL: model + piyasa harmanı log-kaybını -0.0352 düşürüyor → piyasa çapası üretime",
+   "sinyal": {
+    "n": 397,
+    "z": -3.32,
+    "fark_ll": -0.0352,
+    "ga": [
+     -0.0556,
+     -0.0141
+    ],
+    "kaynak": "data/bk_piyasa.json (kilitli basket tahmini × maç öncesi piyasa)"
+   },
+   "deger": true,
+   "uygulandi": true,
+   "kaynak": "surekli-deney",
+   "tur_asama": "uygulama",
+   "karar": "kabul",
+   "neden": "kapı + gölge A/B geçti (10 ölçüm, 3 gün); uygulandı, 14 gün izlenecek"
   }
  ],
- "guncelleme": "2026-12-16T14:13Z",
+ "guncelleme": "2026-12-16T21:12Z",
  "kurallar": {
   "gecelik_aday": 3,
   "secim_sinama": "günler 2/3 seçim, 1/3 sınama (ileriye dönük sanal oynatma, bu yılın maçları)",
