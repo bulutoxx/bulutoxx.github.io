@@ -1080,7 +1080,7 @@ function bestTeamName(n){
   const t=findTeam(n); if(t) return t.name;
   const q=norm(n), words=q.split(" ").filter(w=>w.length>2);
   const {best, bs}=_btHizli(q, words, allTeams());
-  return bs>=2 && _btMakul(q, best) && !_btUlkeYedekRet(q, best) ? best.name : n;
+  return bs>=2 && _btMakul(q, best) && !_btUlkeYedekRet(q, best) && !_btCelisRet(q, best) ? best.name : n;
 }
 // YH-151: bulanık eşleme yalnız makulse kabul — kısa anahtar ("gs", "az") ya da genel kelime ("united", "stars") yanlış takıma bağlamasın
 const _BT_GENEL=new Set("fc cf sc ac afc fk sk nk club united utd city town sport sports sporting stars star green real athletic atletico athletico inter wanderers rangers rovers villa rayo cska dinamo dynamo deportivo union olympic olympique racing county albion academy the".split(" "));
@@ -1118,6 +1118,19 @@ function _btUlkeYedekRet(q, t){ try{
   const kw=new Set(); for(const k of (t.keys||[])) for(const w of String(k||"").split(" ")) kw.add(w);
   for(const m of isr){ if(kw.has(m)) continue; if(_BT_KADIN.has(m) && _BT_KADINLIG.has(t.lg)) continue; return true; }
   return false; }catch(e){ return false; } }
+// YH-153: bulanık adayda iki ek ret — (a) ad ve aday, ortak kelimenin dışında birbiriyle çelişen ayırt edici kelime taşıyor
+// (Warta Poznan → Lech Poznan, Eintracht Trier → Eintracht Frankfurt, Frankfurt 1899 → Eintracht Frankfurt; adın sayısı da
+// ayırt edici sayılır); (b) ad "(A)" amatör / yedek işaretiyle bitiyor. İlk 3 harfi ortak kelimeler eş sayılır (Münih ~ München).
+function _btCelisRet(q, t){ try{
+  const qw=q.split(" ").filter(Boolean); if(!t || !Array.isArray(t.keys) || !qw.length) return false;
+  if(qw.length>1 && qw[qw.length-1]==="a") return true;
+  const es=(a,b)=>a===b || (a.length>=3 && b.length>=3 && a.slice(0,3)===b.slice(0,3));
+  let enIyi=null, enOrt=-1;
+  for(const k of t.keys){ const ks=String(k||"").split(" ").filter(Boolean); const ort=ks.filter(w=>qw.some(x=>es(x,w))).length; if(ort>enOrt){ enOrt=ort; enIyi=ks; } }
+  if(!enIyi || enOrt<1) return false;
+  const qx=qw.filter(w=>(_btAyirt(w) || /^\d+$/.test(w)) && !enIyi.some(x=>es(x,w))), kx=enIyi.filter(w=>_btAyirt(w) && !qw.some(x=>es(x,w)));
+  return qx.length>0 && kx.length>0;
+}catch(e){ return false; } }
 function predictFromLive(ev){
   try{ LIVECTX = ev && ev.state==="in" ? {h:bestTeamName(ev.h), a:bestTeamName(ev.a), id:ev.id, lg:ev.lg} : null; }catch(e){}
   $("hn").value=bestTeamName(ev.h); $("an").value=bestTeamName(ev.a);
