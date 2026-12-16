@@ -10,7 +10,7 @@
     const last=w[w.length-1]||"", prev=w[w.length-2]||"";   // tek harfli işaretler yalnız sonda: "Real Madrid B", "Jong Ajax II", "Cruzeiro (K)"
     for(const z of [last, /^u ?\d\d$/.test(last)?prev:""]){ if(z==="b"||z==="ii") m.add("b"); else if(z==="k"||z==="w") m.add("k"); }
     return [...m].sort().join(","); };
-  try{ const _b=bestTeamName; bestTeamName=function(n){ const r=_b.apply(this,arguments); try{ if(r&&r!==n&&VAR(n)!==VAR(r)) return n; }catch(e){} return r; }; }catch(e){}
+  try{ const _b=bestTeamName; bestTeamName=function(n){ const r=_b.apply(this,arguments); try{ if(r&&r!==n&&VAR(n)!==VAR(r) && !(/\(K\)\s*$/.test(n) && VAR(n)==="k" && typeof _BT_KADINLIG!=="undefined" && (allTeams().find(x=>x.name===r)||{}).lg && _BT_KADINLIG.has(allTeams().find(x=>x.name===r).lg))) return n; }catch(e){} return r; }; }catch(e){}
   try{ if(typeof BT!=="undefined"&&BT.cache) BT.cache.clear(); }catch(e){}
   // ekranda ayrıca belirt: "Arsenal FC U21" → Arsenal FC [U21], "Cruzeiro EC (K)" → Cruzeiro EC [Kadın]
   const RX=/\s*(\(K\)|\bU ?(?:1[5-9]|2[0-3])\b)/g, SKIP=/^(SCRIPT|STYLE|TEXTAREA|INPUT|OPTION|TITLE)$/;
