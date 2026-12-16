@@ -1080,7 +1080,7 @@ function bestTeamName(n){
   const t=findTeam(n); if(t) return t.name;
   const q=norm(n), words=q.split(" ").filter(w=>w.length>2);
   const {best, bs}=_btHizli(q, words, allTeams());
-  return bs>=2 && _btMakul(q, best) ? best.name : n;
+  return bs>=2 && _btMakul(q, best) && !_btUlkeYedekRet(q, best) ? best.name : n;
 }
 // YH-151: bulanık eşleme yalnız makulse kabul — kısa anahtar ("gs", "az") ya da genel kelime ("united", "stars") yanlış takıma bağlamasın
 const _BT_GENEL=new Set("fc cf sc ac afc fk sk nk club united utd city town sport sports sporting stars star green real athletic atletico athletico inter wanderers rangers rovers villa rayo cska dinamo dynamo deportivo union olympic olympique racing county albion academy the".split(" "));
@@ -1092,6 +1092,32 @@ function _btMakul(q, t){ if(!t || !Array.isArray(t.keys)) return false;
     if((Q.includes(K) || K.includes(Q)) && (Q.includes(K) ? kw : qw).some(_btAyirt)) return true;
     if(kw.some(w=>qa.has(w))) return true; }
   return false; }
+// YH-152: bulanık adayda iki ek ret — fikstür ülkesi (cc) adayın lig ülkesiyle çelişiyor; ya da adda yedek / kadın işareti var, adayda yok
+const _BT_ULKE=(()=>{ const o={}, A=(ks,cc)=>ks.split(" ").forEach(k=>o[k]=new Set(cc.split(" ")));
+  A("en en2 en3 en4 en5 wsl","ENG GB WAL EN UK"); A("sc sc2 sc3 sc4","SCO GB SCT UK"); A("tr1 tr2","TR"); A("es es2 esw","ES AD"); A("it it2","IT SM");
+  A("de de2","DE"); A("fr fr2 frw","FR MC"); A("nl nl2 nlw","NL"); A("pt","PT"); A("be","BE"); A("gr","GR"); A("at","AT"); A("dk","DK"); A("ar ar2","AR");
+  A("br br2","BR"); A("cn","CN"); A("fi","FI"); A("ie","IE NIR GB IRL"); A("jp","JP"); A("mx mx2 mxw","MX"); A("no","NO"); A("pl","PL"); A("ro","RO"); A("ru","RU");
+  A("se","SE"); A("ch","CH LI"); A("us usl nwsl","US CA USA"); A("col","CO"); A("chi","CL"); A("per","PE"); A("uru","UY"); A("par","PY"); A("ven","VE"); A("bol","BO");
+  A("gua","GT"); A("ecu","EC"); A("ksa","SA"); A("aus ausw","AU NZ"); A("hon","HN"); A("crc","CR"); A("slv","SV"); A("ind","IN"); A("rsa","ZA"); return o; })();
+const _BT_KADINLIG=new Set("esw frw nlw mxw nwsl wsl ausw".split(" "));
+const _BT_YEDEK_SON=new Set("b c ii iii w u17 u18 u19 u20 u21 u22 u23 lfc wfc res".split(" "));
+const _BT_YEDEK_HER=new Set("women ladies femenino feminino femminile frauen kadin reserves mestalla castilla jong youth primavera".split(" "));
+const _BT_KADIN=new Set("w lfc wfc women ladies femenino feminino femminile frauen kadin".split(" "));
+let _btCcF=null, _btCcM=null;
+function _btCc(n){ const F=(typeof FIXTURES!=="undefined"&&Array.isArray(FIXTURES))?FIXTURES:[];
+  if(_btCcF!==F || !_btCcM || _btCcM._n!==F.length){ const M=new Map();
+    for(const f of F){ if(!f || f.src!=="iddaa") continue; const cc=String(f.cc||"").toUpperCase(); const ok=/^[A-Z]{2,3}$/.test(cc) && cc!=="INT";
+      for(const x of [f.h,f.a]){ if(!x) continue; const k=norm(x); if(!ok){ M.set(k,null); continue; } if(!M.has(k)) M.set(k,cc); else if(M.get(k)!==cc) M.set(k,null); } }
+    M._n=F.length; _btCcF=F; _btCcM=M; }
+  return _btCcM.get(n)||null; }
+function _btUlkeYedekRet(q, t){ try{
+  const U=t && t.lg ? _BT_ULKE[t.lg] : null, cc=U ? _btCc(q) : null;
+  if(U && cc && !U.has(cc)) return true;
+  const qw=q.split(" ").filter(Boolean), son=qw[qw.length-1], isr=new Set(qw.filter(w=>_BT_YEDEK_HER.has(w))); if(qw.length>1 && _BT_YEDEK_SON.has(son)) isr.add(son);
+  if(!isr.size) return false;
+  const kw=new Set(); for(const k of (t.keys||[])) for(const w of String(k||"").split(" ")) kw.add(w);
+  for(const m of isr){ if(kw.has(m)) continue; if(_BT_KADIN.has(m) && _BT_KADINLIG.has(t.lg)) continue; return true; }
+  return false; }catch(e){ return false; } }
 function predictFromLive(ev){
   try{ LIVECTX = ev && ev.state==="in" ? {h:bestTeamName(ev.h), a:bestTeamName(ev.a), id:ev.id, lg:ev.lg} : null; }catch(e){}
   $("hn").value=bestTeamName(ev.h); $("an").value=bestTeamName(ev.a);
