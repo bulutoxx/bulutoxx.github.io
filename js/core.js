@@ -1128,6 +1128,7 @@ function _btKadin(q){ try{
   for(const t of allTeams()){ if(!t || !_BT_KADINLIG.has(t.lg) || !Array.isArray(t.keys)) continue;
     for(const k of t.keys){ let b=String(k||"").trim(); if(b.endsWith(" "+t.lg)) b=b.slice(0, -t.lg.length-1).trim(); if(!b) continue;
       if(b===q0 || (q1 && sade(b)===q1)){ bul.add(t); break; } } }
+  if(bul.size>1){ const tam=[...bul].filter(t=>t.keys.some(k=>{ let b=String(k||"").trim(); if(b.endsWith(" "+t.lg)) b=b.slice(0, -t.lg.length-1).trim(); return b===q0; })); if(tam.length===1){ bul.clear(); bul.add(tam[0]); } }   // YH-156: iki aday kalırsa tam ad eşitliği
   if(bul.size!==1) return null; const t=[...bul][0], U=_BT_ULKE[t.lg];
   if(U && cc && !U.has(cc)) return null;
   return t.name;
