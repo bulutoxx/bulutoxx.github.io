@@ -443,9 +443,60 @@ def dinlenme_hazirla(fixtures, store_games):
         print("dinlenme düzeltmesi atlandı:", e.__class__.__name__, str(e)[:120], flush=True); return {}
 
 
-def lock_and_grade(plog, fixtures, fits, Ps, store_games, today, YD=None):
+# 🎓 YH-142 üretimde (kapı 2026-12-17 geçti): kolejde az kayıtlı (c ≤ 1) rakibe karşı köklü (c ≥ 5) takımın farkı
+# yürüyen kaymayla büyütülür. Yalnız kilitli kayıtlarla (lab/bk_zayif_rakip_lab.py ile aynı kural); eski kilitler değişmez.
+BK_ZAYIF_RAKIP = True
+ZR_LIG, ZR_C_ZAYIF, ZR_C_GUCLU, ZR_PENCERE, ZR_N_MIN, ZR_W_K, ZR_D_MAX, ZR_BAS = ("ncaa", "ncaaw"), 1, 5, 28, 20, 30.0, 40.0, "2026-11-17"
+
+def zayif_rakip_hazirla(plog, fixtures):
+    """fikstür id → ev lehine fark kayması (s·δ). Kayıtlı kilitlerin tabanı: (ph − pa) − zr."""
+    if not BK_ZAYIF_RAKIP: return {}
+    try:
+        from collections import defaultdict
+        from datetime import date as _d
+        od = lambda d: _d.fromisoformat(d[:10]).toordinal()
+        out = {}
+        for lg in ZR_LIG:
+            L = {}
+            for x in plog:
+                if x.get("lg") == lg: L.setdefault(x["id"], x)
+            L = sorted(L.values(), key=lambda x: x["d"])
+            gun = defaultdict(list)
+            for x in L: gun[x["d"][:10]].append(x)
+            say = defaultdict(int); S = {}
+            def isaret(ch, ca):
+                if ca <= ZR_C_ZAYIF and ch >= ZR_C_GUCLU: return 1
+                if ch <= ZR_C_ZAYIF and ca >= ZR_C_GUCLU: return -1
+                return None
+            for d in sorted(gun):
+                for x in gun[d]: S[x["id"]] = isaret(say[x["h"]], say[x["a"]])
+                for x in gun[d]: say[x["h"]] += 1; say[x["a"]] += 1
+            egit = []
+            for x in L:
+                r = x.get("r"); s = S.get(x["id"])
+                if not s or not (isinstance(r, list) and len(r) == 2 and r[0] != r[1]): continue
+                if not isinstance(x.get("ph"), (int, float)) or not isinstance(x.get("pa"), (int, float)): continue
+                m0 = x["ph"] - x["pa"] - (x.get("zr") or 0.0)
+                egit.append((od(x["d"]), s * ((r[0] - r[1]) - m0)))
+            for f in fixtures:
+                if f.get("lg") != lg: continue
+                D = f["dt"][:10]
+                if D < ZR_BAS: continue
+                ch = sum(1 for x in L if x["d"][:10] < D and f["h"] in (x["h"], x["a"]))
+                ca = sum(1 for x in L if x["d"][:10] < D and f["a"] in (x["h"], x["a"]))
+                s = isaret(ch, ca)
+                if not s: continue
+                Do = od(D); e = [v for (g, v) in egit if Do - ZR_PENCERE <= g <= Do - 1]
+                if len(e) < ZR_N_MIN: continue
+                w = len(e) / (len(e) + ZR_W_K); dl = min(max(w * (sum(e) / len(e)), 0.0), ZR_D_MAX)
+                if dl > 0: out[f["id"]] = round(s * dl, 2)
+        return out
+    except Exception as ex:
+        print("zayıf rakip kayması atlandı:", ex.__class__.__name__, str(ex)[:120], flush=True); return {}
+
+def lock_and_grade(plog, fixtures, fits, Ps, store_games, today, YD=None, ZR=None):
     import bk_piyasa as BP
-    YD = YD or {}
+    YD = YD or {}; ZR = ZR or {}
     try:   # 🩹 YH-16 gölge: taze sakatlık sinyali (kilitli tahmini değiştirmez; maç başlayana dek skg tazelenir)
         import bk_sakatlik as BS; SK = BS.sinyal_hazir()
     except Exception as ex:
@@ -472,9 +523,12 @@ def lock_and_grade(plog, fixtures, fits, Ps, store_games, today, YD=None):
         k_ = KS.get(f["lg"], 1.0); pm = (((pm[0] + pm[1]) + k_ * (pm[0] - pm[1])) / 2, ((pm[0] + pm[1]) - k_ * (pm[0] - pm[1])) / 2)
         yd, yon = YD.get(f["id"], (None, False))
         if yd is not None and yon: pm = (pm[0] + yd / 2, pm[1] - yd / 2)      # 😴 YH-04 üretimde: dinlenme düzeltmesi kilide girer
+        zr = ZR.get(f["id"])
+        if zr: pm = (pm[0] + zr / 2, pm[1] - zr / 2)                        # 🎓 YH-142: zayıf rakip kayması kilide girer
         e = {"id": f["id"], "lg": f["lg"], "d": f["dt"][:10], "dt": f["dt"], "h": f["h"], "a": f["a"], "ph": round(pm[0], 1), "pa": round(pm[1], 1),
              "v": ENGINE_V, "ts": now_iso + "Z"}
         if yd is not None: e["yd" if yon else "ydg"] = yd                    # yd: uygulandı · ydg: yalnız gölge ölçümü
+        if zr: e["zr"] = zr                                                  # YH-142: uygulanan kayma (taban = ph − pa − zr)
         if f.get("odds"): e["odds"] = f["odds"]
         pz = BP.pz_al(f)
         if pz: e["pz"] = dict(pz, ts=now_iso + "Z"); e["pz0"] = e["pz"]
@@ -701,7 +755,8 @@ def main():
     except Exception as e:
         print("dinlenme β öğrenilemedi:", e.__class__.__name__, str(e)[:120], flush=True)
     YD = dinlenme_hazirla(fixtures, store)
-    plog = lock_and_grade(plog, fixtures, fits, Ps, store, today, YD)
+    ZR = zayif_rakip_hazirla(plog, fixtures)
+    plog = lock_and_grade(plog, fixtures, fits, Ps, store, today, YD, ZR)
     try:
         import bk_dinlenme as BD
         A_ = BD.izle(plog, out_lg); A_["golge"] = BD.golge_ozet(plog, out_lg); A_["guncelleme"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ")
@@ -749,6 +804,7 @@ def main():
         for k in ("odds", "phase", "round", "clock", "io", "iid", "itot", "ihnd", "src"):
             if f.get(k): x[k] = f[k]
         if cp_fx.get(f["id"]): x["cp"] = cp_fx[f["id"]]          # çapalı tahmin (yalnız üretime alınmış gruplar; istemci henüz okumuyor)
+        if ZR.get(f["id"]): x["zr"] = ZR[f["id"]]                          # 🎓 YH-142 zayıf rakip kayması (bkPredict ekler)
         if YD.get(f["id"], (None, False))[1]: x["yd"] = YD[f["id"]][0]   # 😴 YH-04 dinlenme düzeltmesi (yalnız üretimdeki grup; bkPredict ekler)
         if f.get("state") == "in": x["live"] = True; x["hs"] = f.get("hs"); x["as"] = f.get("as_")
         fx_out.append(x)
