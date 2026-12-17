@@ -2500,6 +2500,7 @@ function bkPredict(f){
   let mh=L.mu+hh+H.off+A.def, ma=L.mu-hh+A.off+H.def, mkt=false;
   { const k=L.kscale||1; if(k!==1){ const t=mh+ma, d=(mh-ma)*k; mh=(t+d)/2; ma=(t-d)/2; } }   // öğrenilen fark ölçeği
   if(f.yd){ mh+=f.yd/2; ma-=f.yd/2; }   // YH-04: dinlenme / arka arkaya maç düzeltmesi (yalnız sunucuda kapıyı geçmiş grupta gelir)
+  if(f.zr){ mh+=f.zr/2; ma-=f.zr/2; }   // YH-142: kolejde az kayıtlı rakibe karşı fark kayması (sunucuda, kilitli kayıtlarla öğrenilir)
   const od=f.odds;
   if(od && od.spread!=null && od.ou){ const w=(D.market&&D.market.w!=null)?D.market.w:.5;
     const mar=(1-w)*(mh-ma)+w*(-od.spread), tot=(1-w)*(mh+ma)+w*od.ou; mh=(tot+mar)/2; ma=(tot-mar)/2; mkt=true; }

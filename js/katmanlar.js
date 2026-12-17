@@ -327,6 +327,7 @@ function bkNeden(f){ const p=bkPredict(f); if(!p||!p.L||!p.H||!p.A) return null;
   if(fin(g)) I.push([1,`Takım gücü farkı (sezon hücum / savunma): ${Math.abs(g)<.5?"güçler yakın":`<b>${E(g>0?f.h:f.a)}</b> lehine <b>${n1(Math.abs(g))}</b> sayı`}.`]);
   if(f.neutral) I.push([2,`Tarafsız saha: ev avantajı hesaba katılmadı.`]); else if(fin(L.hca)) I.push([2,`Ev avantajı: ${E(kisa(f.h))} lehine <b>${n1(L.hca*k)}</b> sayı (bu ligin geçmiş maçlarından).`]);
   if(fin(f.yd)&&Math.abs(f.yd)>=.1) I.push([4,`Dinlenme / arka arkaya maç düzeltmesi: <b>${E(f.yd>0?f.h:f.a)}</b> lehine ${n1(Math.abs(f.yd))} sayı.`]);
+  if(fin(f.zr)&&Math.abs(f.zr)>=.1) I.push([4,`Rakip bu sezon az maç oynamış: geçmiş benzer maçlardan öğrenilen fark düzeltmesi <b>${E(f.zr>0?f.h:f.a)}</b> lehine ${n1(Math.abs(f.zr))} sayı.`]);
   const od=f.odds, Dm=BK.data&&BK.data.market;
   if(f.cp&&f.cp.ph!=null) I.push([3,`Piyasa: oran çizgisi geçmiş maçlarda sınanıp tahmine çapa olarak eklendi${od&&od.spread!=null?` (handikap ${n1(od.spread)}${od.ou?`, toplam ${n1(od.ou)}`:""})`:""}.`]);
   else if(od&&od.spread!=null&&od.ou) I.push([3,`Piyasa çizgisi: handikap <b>${n1(od.spread)}</b>, toplam <b>${n1(od.ou)}</b>; tahmine %${Math.round(((L.syn&&Dm)?1:(Dm&&Dm.w!=null?Dm.w:.5))*100)} ağırlıkla katıldı.`]);
@@ -381,7 +382,7 @@ const n0=x=>String(Math.round(x)), sg=x=>(x>0?"+":x<0?"−":"")+Math.abs(Math.ro
 function satir(f,p){ if(!AR||!AR.aktif||!p||p.mkt) return ""; const c=AR.ligler&&AR.ligler[f.lg]; if(!c) return "";
   const L=p.L||{}, out=[];
   if(c.toplam&&isFinite(p.tot)) out.push(`toplam <b>${n0(p.tot+c.toplam.alt)}–${n0(p.tot+c.toplam.ust)}</b> sayı`);
-  if(c.fark&&isFinite(p.mar)&&(L.kscale||1)===1&&!f.yd) out.push(`fark (ev − dep.) <b>${sg(p.mar+c.fark.alt)} … ${sg(p.mar+c.fark.ust)}</b>`);
+  if(c.fark&&isFinite(p.mar)&&(L.kscale||1)===1&&!f.yd&&!f.zr) out.push(`fark (ev − dep.) <b>${sg(p.mar+c.fark.alt)} … ${sg(p.mar+c.fark.ust)}</b>`);
   if(!out.length) return "";
   return `<p class="note ar-80" title="Geçmiş maçlarda bu aralık sonuçların yaklaşık %80'ini kapsadı (zaman sıralı sınama)">%80 aralık: ${out.join(" · ")}</p>`; }
 try{ const _bo=bkOpen; bkOpen=function(f){ const r=_bo.apply(this,arguments); try{ const bx=D.getElementById("bkd"), bar=bx&&bx.querySelector(".bk-bar");
