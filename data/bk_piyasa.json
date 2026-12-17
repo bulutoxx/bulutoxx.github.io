@@ -1,6 +1,6 @@
 {
  "surum": "2026-10-28.1",
- "guncelleme": "2026-12-17 19:37",
+ "guncelleme": "2026-12-17 22:27",
  "aciklama": "Basket piyasa karnesi: kilitli model tahmini ile maç öncesi son piyasa oranı (marjı Shin ile ayrılmış) aynı maçlarda. Harman = Benter iki aşama (lig grubu, zaman sıralı ağırlık). Çapalı = model fark/toplamının handikap ve alt/üst çizgisine çekilmesi. GA: gün blokları bootstrap %95. Üretime yalnız OXXai kapısı + gölge sonrası girer.",
  "kurallar": {
   "kapi": "n ≥ 150, gün ≥ 20, ΔLL GA üst < 0, ΔBrier < 0, isabet düşmez",
@@ -471,6 +471,13 @@
   }
  },
  "agirlik": {
+  "avrupa": {
+   "a": 0.303,
+   "b": 0.699,
+   "w_m": 0.6815,
+   "w_t": 1.0,
+   "n_ogrenme": 162
+  },
   "pro": {
    "a": 0.1298,
    "b": 0.7529,
@@ -484,13 +491,6 @@
    "w_m": 0.8956,
    "w_t": 0.8064,
    "n_ogrenme": 2274
-  },
-  "avrupa": {
-   "a": 0.303,
-   "b": 0.699,
-   "w_m": 0.6815,
-   "w_t": 1.0,
-   "n_ogrenme": 162
   }
  },
  "uretimde": {
@@ -666,20 +666,20 @@
   },
   "ncaa": {
    "kilitli": 2763,
-   "oranli": 1962,
+   "oranli": 1964,
    "sonuclu_oranli": 1943,
-   "iddaa_ms": 925,
-   "iddaa_hnd": 881,
-   "iddaa_au": 906,
-   "espn": 1955
+   "iddaa_ms": 927,
+   "iddaa_hnd": 883,
+   "iddaa_au": 908,
+   "espn": 1956
   },
   "ncaaw": {
    "kilitli": 2628,
-   "oranli": 340,
+   "oranli": 341,
    "sonuclu_oranli": 331,
-   "iddaa_ms": 41,
-   "iddaa_hnd": 13,
-   "iddaa_au": 41,
+   "iddaa_ms": 42,
+   "iddaa_hnd": 14,
+   "iddaa_au": 42,
    "espn": 302
   },
   "gl": {
@@ -693,34 +693,39 @@
   }
  },
  "sentetik_yarismalar": {
+  "İspanya Liga ACB": 5,
   "ABA Liga, Group B": 3,
   "İtalya Serie A": 8,
   "Güney Kore Kadın Basket Ligi": 1,
-  "Almanya Basketbol Ligi": 2,
-  "Fransa Pro A": 7,
+  "Almanya Pro A": 5,
+  "Almanya Basketbol Ligi": 4,
   "İsveç Basketbol Ligi Kadınlar": 3,
-  "ABD Kolej Basketbol Ligi": 25,
+  "İspanya Kadınlar Basketbol Ligi": 3,
+  "ABD Kolej Basketbol Ligi": 22,
   "Danimarka Basketligaen": 1,
   "Çin CBA": 4,
   "Arjantin LNB": 4,
-  "İtalya Serie B": 2,
-  "İzlanda Urvalsdeild": 5,
+  "Slovenya 1. A SKL": 3,
+  "Fransa Pro A": 6,
+  "İspanya LEB Oro": 1,
+  "İtalya Serie B": 3,
+  "İzlanda Urvalsdeild": 2,
   "Japonya B.Ligi": 4,
   "Uruguay Basketbol Ligi": 4,
   "ABA Liga, Group A": 4,
   "İtalya Serie A2": 7,
-  "Çekya NBL": 1,
-  "Japonya B2.Ligi": 8,
+  "Portekiz Basketbol Ligi": 2,
   "Slovakya Extraliga": 1,
+  "Japonya B2.Ligi": 8,
+  "Çekya NBL": 3,
+  "İsviçre LNA": 1,
   "İngiltere SLB": 5,
   "Yunanistan A1": 3,
   "Fransa Pro B": 9,
   "Polonya Basketbol Ligi": 3,
   "İsveç Basketbol Ligi": 3,
   "Filipinler PBA, Governors Kupas, Playoffs": 1,
-  "Almanya Pro A": 2,
-  "Macaristan NB I": 2,
-  "İspanya Kadınlar Basketbol Ligi": 1,
+  "Macaristan NB I": 3,
   "Güney Kore Basketbol Ligi": 1,
   "BNXT Ligi": 1,
   "VTB Birleşik Ligi": 1
