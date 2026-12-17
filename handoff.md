@@ -17,7 +17,7 @@ yayın → kayıt → 2 günde bir özet bildirimi. Ölçüt: piyasaya göre ΔL
 
 ## 3. İlgili dosyalar
 - `lab/dongu_durum.py` (ilk komut, `--saat 8`), `lab/YOL_HARITASI.md` (kurallar 1–9, maddeler), `lab/DONGU_KAYDI.md` (tur satırları)
-- `lab/yh158_lab.py` → `data/yh158_lab.json` (YH-158 kapısı; sınama kilit ≥ 12-18), `data/oxx_kupon/*.json` (`fb_70` bacakları p / tuttu)
+- `lab/yh158_lab.py` → `data/yh158_lab.json` (YH-158 kapısı; sınama kilit ≥ 12-18), günlük KUPO kilit dosyaları (`fb_70` bacakları p / tuttu; betikte yolu var)
 - `data/oxx_karne.json` `fb_70.canli` (z), `data/bk_predlog.json` (`cp`, `pg`, `zr`), `data/bk_piyasa.json`
 - `js/core.js` `_btKadin` (YH-156 adayı dal `yh156`), `scripts/basket.py` `BK_ZAYIF_RAKIP` (YH-142)
 
