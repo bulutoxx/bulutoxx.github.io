@@ -32,6 +32,11 @@ LEAGUES = {
 HIST_DAYS = 560          # yaklaşık iki sezon
 FIX_DAYS = 8
 KS = {}
+# ⏱️ YH-162 (2026-12-18): kilit ufku. Eskiden fikstür ilk göründüğünde (≈ 7–8 gün önce) kilitlenirdi; arada oynanan maçlar
+# kilide girmiyordu. Gün gün ileri yürüyüş (lab/yh162_lab.py → data/yh162_lab.json, 19.216 maç / 372 gün): 1 gün önce eğitilen
+# tahmin 7 gün öncekinden LL −0,0123 [%95 GA −0,0168, −0,0087], isabet +0,67 puan, fark MAE −0,32; iki yarıda ve güncel sezonda
+# da iyi. Geri almak için büyük bir değer (ör. 400) yeter.
+KILIT_UFUK_SAAT = 36
 ENGINE_V = "2026-10-27.1"   # NCAAW ev avantajı ön bilgisi (HCA_K)
 STORE_V = 2              # veri biçimi sürümü             # kaç gün sonrasına kadar fikstür
 
@@ -506,6 +511,7 @@ def lock_and_grade(plog, fixtures, fits, Ps, store_games, today, YD=None, ZR=Non
         if s: e["skg"] = s; e.setdefault("skg0", s)
     have = {e["id"] for e in plog}
     now_iso = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M")
+    ufuk_iso = (datetime.now(timezone.utc) + timedelta(hours=KILIT_UFUK_SAAT)).strftime("%Y-%m-%dT%H:%M")
     fx = {f["id"]: f for f in fixtures}
     # 📈 piyasa anlık görüntüsü (denetim U8): kilitli tahmin değişmez; piyasa oranı maç başlayana dek tazelenir (pz = son,
     # pz0 = kilit anı). Ölçüm maç öncesi SON görüntüyle yapılır; maç başladıktan sonra hiç yazılmaz (sızıntı yok).
@@ -518,6 +524,7 @@ def lock_and_grade(plog, fixtures, fits, Ps, store_games, today, YD=None, ZR=Non
         _sk(e)
     for f in fixtures:
         if f["id"] in have or f.get("state") in ("in", "post") or f.get("live") or f["dt"][:16] <= now_iso: continue
+        if f["dt"][:16] > ufuk_iso: continue                                 # ⏱️ YH-162: yalnız maça ≤ KILIT_UFUK_SAAT kala kilitle
         F = fits.get(f["lg"]); pm = pred_means(F, f["h"], f["a"], f.get("neutral", False), Ps.get(f["lg"], {}).get("newp")) if F else None
         if not pm: continue
         k_ = KS.get(f["lg"], 1.0); pm = (((pm[0] + pm[1]) + k_ * (pm[0] - pm[1])) / 2, ((pm[0] + pm[1]) - k_ * (pm[0] - pm[1])) / 2)
