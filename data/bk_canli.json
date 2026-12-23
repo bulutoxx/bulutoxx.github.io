@@ -2,9 +2,9 @@
  "aciklama": "YH-05 basket canlı kazanma olasılığı bayrağı (scripts/bk_canli.py; uygulama bkLivePred okur). kullan=true → Brown hareketi modeli (k, w, γ); false → eski formül. Kapı gece (basket.py): ≥300 sonuçlu anlık görüntü ve ≥40 maç, maç-blok bootstrap ΔLL GA üst < 0; 14 gün izleme, kötüleşirse geri alma. onbilgi: geçmiş çeyrek sonu skorlarından (lab/bk_canli_lab.py).",
  "kullan": false,
  "prm": {
-  "k": 0.95,
-  "w": 1.1,
-  "g": -0.1
+  "k": 1.0,
+  "w": 1.2,
+  "g": -0.05
  },
  "onbilgi": {
   "k": 1.2,
@@ -42,80 +42,80 @@
  },
  "karar": "kapı geçmedi → eski formül",
  "veri": {
-  "anlik": 48423,
-  "mac": 4880,
-  "gun": 55,
+  "anlik": 50088,
+  "mac": 5007,
+  "gun": 56,
   "esik": {
    "anlik": 300,
    "mac": 40
   }
  },
- "gece_tarih": "2026-12-22",
+ "gece_tarih": "2026-12-23",
  "sinama": {
-  "tarih": "2026-12-22",
+  "tarih": "2026-12-23",
   "tum": {
-   "n": 48423,
-   "mac": 4880,
-   "d_ll": -0.00094,
+   "n": 50088,
+   "mac": 5007,
+   "d_ll": -0.00084,
    "d_ll_ga": [
-    -0.00319,
-    0.00129
+    -0.00291,
+    0.00123
    ],
-   "d_brier": -0.0001,
+   "d_brier": -8e-05,
    "d_brier_ga": [
-    -0.00085,
-    0.0006
+    -0.00073,
+    0.00061
    ],
-   "d_isabet": -8e-05,
+   "d_isabet": 2e-05,
    "d_isabet_ga": [
-    -0.00164,
-    0.00159
+    -0.00152,
+    0.00162
    ]
   },
   "yari1": {
-   "n": 19036,
-   "mac": 2440,
-   "d_ll": -0.00051,
+   "n": 19772,
+   "mac": 2503,
+   "d_ll": -0.00137,
    "d_ll_ga": [
-    -0.00289,
-    0.00198
+    -0.00406,
+    0.00111
    ],
-   "d_brier": -0.00018,
+   "d_brier": -0.00049,
    "d_brier_ga": [
-    -0.00093,
-    0.00056
+    -0.00138,
+    0.00027
    ],
-   "d_isabet": 0.00016,
+   "d_isabet": 0.0004,
    "d_isabet_ga": [
-    -0.00179,
-    0.00206
+    -0.00162,
+    0.00249
    ]
   },
   "yari2": {
-   "n": 29387,
-   "mac": 2440,
-   "d_ll": -0.00123,
+   "n": 30316,
+   "mac": 2504,
+   "d_ll": -0.00049,
    "d_ll_ga": [
-    -0.00459,
-    0.00191
+    -0.00324,
+    0.00285
    ],
-   "d_brier": -5e-05,
+   "d_brier": 0.00018,
    "d_brier_ga": [
-    -0.0012,
-    0.00097
+    -0.00076,
+    0.00127
    ],
-   "d_isabet": -0.00024,
+   "d_isabet": -0.00023,
    "d_isabet_ga": [
-    -0.00264,
-    0.00224
+    -0.0028,
+    0.00191
    ]
   },
   "gecti": false,
-  "ll_eski": 0.282,
-  "ll_yeni": 0.281,
-  "isabet_eski": 0.8655,
-  "isabet_yeni": 0.8654,
-  "brier_eski": 0.0913,
-  "brier_yeni": 0.0912
+  "ll_eski": 0.2808,
+  "ll_yeni": 0.28,
+  "isabet_eski": 0.8662,
+  "isabet_yeni": 0.8663,
+  "brier_eski": 0.0909,
+  "brier_yeni": 0.0908
  }
 }
