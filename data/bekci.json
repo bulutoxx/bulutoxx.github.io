@@ -1,19 +1,19 @@
 {
- "zaman": "2026-12-23T15:31Z",
+ "zaman": "2026-12-23T16:53Z",
  "deneme": false,
  "isler": [
   {
    "is": "Futbol motoru",
-   "son_basari_saat": 0.59,
+   "son_basari_saat": 1.96,
    "calisan": 0,
-   "durum": "sağlık sorunu (bir kez tetiklendi, bekleniyor)",
+   "durum": "sağlık sorunu → yeniden tetiklendi",
    "saglik": [
-    "bayat dosya: data/predlog.json (14.75 sa > 12.0 sa)"
+    "bayat dosya: data/predlog.json (16.12 sa > 12.0 sa)"
    ]
   },
   {
    "is": "Canlı kayıt",
-   "son_basari_saat": 0.0,
+   "son_basari_saat": 0.1,
    "calisan": 1,
    "durum": "sağlıklı"
   },
@@ -27,25 +27,43 @@
   },
   {
    "is": "Otonom ekip",
-   "son_basari_saat": 5.63,
+   "son_basari_saat": 7.0,
    "calisan": 0,
    "durum": "sağlıklı"
   },
   {
    "is": "Otomatik laboratuvar",
-   "son_basari_saat": 6.5,
+   "son_basari_saat": 7.87,
    "calisan": 0,
    "durum": "sağlıklı"
   },
   {
    "is": "Sürekli deney",
-   "son_basari_saat": 3.76,
+   "son_basari_saat": 5.13,
    "calisan": 0,
    "durum": "sağlıklı"
   }
  ],
- "eylem": [],
+ "eylem": [
+  {
+   "is": "Futbol motoru",
+   "eylem": "sağlık kaydında sorun → bir kez yeniden tetiklendi",
+   "neden": [
+    "bayat dosya: data/predlog.json (16.12 sa > 12.0 sa)"
+   ],
+   "not": "could not create workflow dispatch event: HTTP 500: Failed to run workflow dispatch (https://api.github.com/repos/buluto"
+  }
+ ],
  "gecmis": [
+  {
+   "zaman": "2026-12-23T16:53Z",
+   "is": "Futbol motoru",
+   "eylem": "sağlık kaydında sorun → bir kez yeniden tetiklendi",
+   "neden": [
+    "bayat dosya: data/predlog.json (16.12 sa > 12.0 sa)"
+   ],
+   "not": "could not create workflow dispatch event: HTTP 500: Failed to run workflow dispatch (https://api.github.com/repos/buluto"
+  },
   {
    "zaman": "2026-12-23T14:51Z",
    "is": "Futbol motoru",
@@ -243,17 +261,12 @@
    "zaman": "2026-12-19T07:00Z",
    "is": "Otomatik laboratuvar",
    "eylem": "günlük nöbet: yuva 12-19 02:41 UTC + 4 sa geçti, başarılı tur yok → başlatıldı"
-  },
-  {
-   "zaman": "2026-12-19T05:07Z",
-   "is": "Futbol motoru",
-   "eylem": "2.85 saattir başarı yok → yeniden başlatıldı"
   }
  ],
  "saglik_tetik": {
   "update.yml": {
-   "imza": "bayat dosya: data/predlog.json (14.07 sa > 12.0 sa)",
-   "zaman": "2026-12-23T14:51Z"
+   "imza": "bayat dosya: data/predlog.json (16.12 sa > 12.0 sa)",
+   "zaman": "2026-12-23T16:53Z"
   }
  }
 }
