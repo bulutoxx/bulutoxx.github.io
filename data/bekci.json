@@ -1,19 +1,19 @@
 {
- "zaman": "2026-12-25T18:55Z",
+ "zaman": "2026-12-25T20:17Z",
  "deneme": false,
  "isler": [
   {
    "is": "Futbol motoru",
-   "son_basari_saat": 0.6,
+   "son_basari_saat": 1.97,
    "calisan": 0,
-   "durum": "sağlık sorunu (bir kez tetiklendi, bekleniyor)",
+   "durum": "sağlık sorunu → yeniden tetiklendi",
    "saglik": [
-    "bayat dosya: data/predlog.json (17.15 sa > 12.0 sa)"
+    "bayat dosya: data/predlog.json (18.51 sa > 12.0 sa)"
    ]
   },
   {
    "is": "Canlı kayıt",
-   "son_basari_saat": 0.0,
+   "son_basari_saat": 0.09,
    "calisan": 1,
    "durum": "sağlıklı"
   },
@@ -27,25 +27,41 @@
   },
   {
    "is": "Otonom ekip",
-   "son_basari_saat": 8.55,
+   "son_basari_saat": 9.92,
    "calisan": 0,
    "durum": "sağlıklı"
   },
   {
    "is": "Otomatik laboratuvar",
-   "son_basari_saat": 9.47,
+   "son_basari_saat": 10.84,
    "calisan": 0,
    "durum": "sağlıklı"
   },
   {
    "is": "Sürekli deney",
-   "son_basari_saat": 7.15,
+   "son_basari_saat": 0.86,
    "calisan": 0,
    "durum": "sağlıklı"
   }
  ],
- "eylem": [],
+ "eylem": [
+  {
+   "is": "Futbol motoru",
+   "eylem": "sağlık kaydında sorun → bir kez yeniden tetiklendi",
+   "neden": [
+    "bayat dosya: data/predlog.json (18.51 sa > 12.0 sa)"
+   ]
+  }
+ ],
  "gecmis": [
+  {
+   "zaman": "2026-12-25T20:17Z",
+   "is": "Futbol motoru",
+   "eylem": "sağlık kaydında sorun → bir kez yeniden tetiklendi",
+   "neden": [
+    "bayat dosya: data/predlog.json (18.51 sa > 12.0 sa)"
+   ]
+  },
   {
    "zaman": "2026-12-25T18:15Z",
    "is": "Futbol motoru",
@@ -253,17 +269,12 @@
    "zaman": "2026-12-21T12:02Z",
    "is": "Futbol motoru",
    "eylem": "3.11 saattir başarı yok → yeniden başlatıldı"
-  },
-  {
-   "zaman": "2026-12-21T09:20Z",
-   "is": "Otonom ekip",
-   "eylem": "14.03 saattir başarı yok → yeniden başlatıldı"
   }
  ],
  "saglik_tetik": {
   "update.yml": {
-   "imza": "bayat dosya: data/predlog.json (16.48 sa > 12.0 sa)",
-   "zaman": "2026-12-25T18:15Z"
+   "imza": "bayat dosya: data/predlog.json (18.51 sa > 12.0 sa)",
+   "zaman": "2026-12-25T20:17Z"
   }
  }
 }
