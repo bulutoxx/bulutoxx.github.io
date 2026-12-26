@@ -1,19 +1,19 @@
 {
- "zaman": "2026-12-25T23:20Z",
+ "zaman": "2026-12-26T00:42Z",
  "deneme": false,
  "isler": [
   {
    "is": "Futbol motoru",
-   "son_basari_saat": 0.4,
+   "son_basari_saat": 1.76,
    "calisan": 0,
-   "durum": "sağlık sorunu (bir kez tetiklendi, bekleniyor)",
+   "durum": "sağlık sorunu → yeniden tetiklendi",
    "saglik": [
-    "bayat dosya: data/predlog.json (21.56 sa > 12.0 sa)"
+    "bayat dosya: data/predlog.json (22.93 sa > 12.0 sa)"
    ]
   },
   {
    "is": "Canlı kayıt",
-   "son_basari_saat": 0.18,
+   "son_basari_saat": 0.27,
    "calisan": 1,
    "durum": "sağlıklı"
   },
@@ -27,25 +27,41 @@
   },
   {
    "is": "Otonom ekip",
-   "son_basari_saat": 2.79,
+   "son_basari_saat": 4.15,
    "calisan": 0,
    "durum": "sağlıklı"
   },
   {
    "is": "Otomatik laboratuvar",
-   "son_basari_saat": 13.89,
+   "son_basari_saat": 15.26,
    "calisan": 0,
    "durum": "sağlıklı"
   },
   {
    "is": "Sürekli deney",
-   "son_basari_saat": 3.91,
+   "son_basari_saat": 1.18,
    "calisan": 0,
    "durum": "sağlıklı"
   }
  ],
- "eylem": [],
+ "eylem": [
+  {
+   "is": "Futbol motoru",
+   "eylem": "sağlık kaydında sorun → bir kez yeniden tetiklendi",
+   "neden": [
+    "bayat dosya: data/predlog.json (22.93 sa > 12.0 sa)"
+   ]
+  }
+ ],
  "gecmis": [
+  {
+   "zaman": "2026-12-26T00:42Z",
+   "is": "Futbol motoru",
+   "eylem": "sağlık kaydında sorun → bir kez yeniden tetiklendi",
+   "neden": [
+    "bayat dosya: data/predlog.json (22.93 sa > 12.0 sa)"
+   ]
+  },
   {
    "zaman": "2026-12-25T22:39Z",
    "is": "Futbol motoru",
@@ -259,17 +275,12 @@
    "zaman": "2026-12-21T16:08Z",
    "is": "Sürekli deney",
    "eylem": "8.34 saattir başarı yok → yeniden başlatıldı"
-  },
-  {
-   "zaman": "2026-12-21T14:46Z",
-   "is": "Futbol motoru",
-   "eylem": "2.63 saattir başarı yok → yeniden başlatıldı"
   }
  ],
  "saglik_tetik": {
   "update.yml": {
-   "imza": "bayat dosya: data/predlog.json (20.88 sa > 12.0 sa)",
-   "zaman": "2026-12-25T22:39Z"
+   "imza": "bayat dosya: data/predlog.json (22.93 sa > 12.0 sa)",
+   "zaman": "2026-12-26T00:42Z"
   }
  }
 }
