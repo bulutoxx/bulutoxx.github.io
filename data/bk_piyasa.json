@@ -1,6 +1,6 @@
 {
  "surum": "2026-10-28.1",
- "guncelleme": "2026-12-27 09:39",
+ "guncelleme": "2026-12-27 10:16",
  "aciklama": "Basket piyasa karnesi: kilitli model tahmini ile maç öncesi son piyasa oranı (marjı Shin ile ayrılmış) aynı maçlarda. Harman = Benter iki aşama (lig grubu, zaman sıralı ağırlık). Çapalı = model fark/toplamının handikap ve alt/üst çizgisine çekilmesi. GA: gün blokları bootstrap %95. Üretime yalnız OXXai kapısı + gölge sonrası girer.",
  "kurallar": {
   "kapi": "n ≥ 150, gün ≥ 20, ΔLL GA üst < 0, ΔBrier < 0, isabet düşmez",
@@ -471,6 +471,13 @@
   }
  },
  "agirlik": {
+  "kolej": {
+   "a": 0.2671,
+   "b": 0.8242,
+   "w_m": 0.8857,
+   "w_t": 0.804,
+   "n_ogrenme": 2638
+  },
   "avrupa": {
    "a": 0.3152,
    "b": 0.7276,
@@ -484,13 +491,6 @@
    "w_m": 1.0,
    "w_t": 1.0,
    "n_ogrenme": 513
-  },
-  "kolej": {
-   "a": 0.2671,
-   "b": 0.8242,
-   "w_m": 0.8857,
-   "w_t": 0.804,
-   "n_ogrenme": 2638
   }
  },
  "uretimde": {
@@ -665,7 +665,7 @@
    "espn": 0
   },
   "ncaa": {
-   "kilitli": 2772,
+   "kilitli": 2777,
    "oranli": 2242,
    "sonuclu_oranli": 2239,
    "iddaa_ms": 1065,
@@ -674,7 +674,7 @@
    "espn": 2234
   },
   "ncaaw": {
-   "kilitli": 2638,
+   "kilitli": 2643,
    "oranli": 399,
    "sonuclu_oranli": 399,
    "iddaa_ms": 45,
@@ -693,6 +693,9 @@
   }
  },
  "sentetik_yarismalar": {
+  "Almanya Basketbol Ligi": 3,
+  "Rusya Premier Lig, Kadınlar": 1,
+  "ABA Liga, Group A": 3,
   "Çekya NBL": 3,
   "İtalya Serie A": 5,
   "İzlanda Urvalsdeild": 1,
@@ -704,9 +707,7 @@
   "Polonya Basketbol Ligi": 4,
   "İspanya LEB Oro": 4,
   "Yunanistan A1": 4,
-  "ABA Liga, Group A": 3,
   "Fransa Pro A": 3,
-  "Almanya Basketbol Ligi": 3,
   "Türkiye Basketbol Süper Ligi": 2,
   "Çin CBA": 1,
   "Güney Kore Basketbol Ligi": 1,
@@ -716,7 +717,6 @@
   "Filipinler PBA, Governors Kupas, Playoffs": 1,
   "İngiltere SLB": 3,
   "VTB Birleşik Ligi": 1,
-  "Güney Kore Kadın Basket Ligi": 1,
   "Slovakya Extraliga": 2,
   "Kadınlar Türkiye Kupası": 1
  },
