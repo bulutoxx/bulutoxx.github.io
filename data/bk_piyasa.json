@@ -1,6 +1,6 @@
 {
  "surum": "2026-10-28.1",
- "guncelleme": "2026-12-28 20:38",
+ "guncelleme": "2026-12-28 20:50",
  "aciklama": "Basket piyasa karnesi: kilitli model tahmini ile maç öncesi son piyasa oranı (marjı Shin ile ayrılmış) aynı maçlarda. Harman = Benter iki aşama (lig grubu, zaman sıralı ağırlık). Çapalı = model fark/toplamının handikap ve alt/üst çizgisine çekilmesi. GA: gün blokları bootstrap %95. Üretime yalnız OXXai kapısı + gölge sonrası girer.",
  "kurallar": {
   "kapi": "n ≥ 150, gün ≥ 20, ΔLL GA üst < 0, ΔBrier < 0, isabet düşmez",
@@ -471,6 +471,13 @@
   }
  },
  "agirlik": {
+  "avrupa": {
+   "a": 0.3152,
+   "b": 0.7276,
+   "w_m": 0.7667,
+   "w_t": 1.0,
+   "n_ogrenme": 190
+  },
   "kolej": {
    "a": 0.2674,
    "b": 0.8244,
@@ -484,13 +491,6 @@
    "w_m": 0.986,
    "w_t": 1.0,
    "n_ogrenme": 526
-  },
-  "avrupa": {
-   "a": 0.3152,
-   "b": 0.7276,
-   "w_m": 0.7667,
-   "w_t": 1.0,
-   "n_ogrenme": 190
   }
  },
  "uretimde": {
@@ -702,11 +702,11 @@
   "Portekiz Basketbol Ligi": 1,
   "Japonya B.Ligi": 4,
   "İspanya Kadınlar Basketbol Ligi": 3,
+  "Slovakya Extraliga": 3,
   "Polonya Basketbol Ligi": 3,
   "Almanya Pro A": 1,
   "İngiltere SLB": 2,
   "İtalya Serie B": 1,
-  "Slovakya Extraliga": 3,
   "Çekya NBL": 2,
   "Macaristan NB I": 1
  },
