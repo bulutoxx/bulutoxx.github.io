@@ -1,6 +1,6 @@
 {
  "madde": "YH-17",
- "tarih": "2026-12-22",
+ "tarih": "2026-12-29",
  "yontem": "asimptotik güven dizisi (Robbins normal karışımı, blok ortalaması, σ̂ eklentili), α=0.05 iki yanlı, ρ t*=14 bloka ayarlı, ısınma 5 blok",
  "sifir_benzetim": {
   "bagimsiz": {
@@ -90,25 +90,25 @@
    "t/t*=0.5": {
     "katsayi": 3.084,
     "n": 79,
-    "uyum_ll": 0.9241,
-    "uyum_tam": 0.962,
-    "gecen_kaybi": 3,
+    "uyum_ll": 0.9114,
+    "uyum_tam": 0.9494,
+    "gecen_kaybi": 4,
     "erken_ret_kotu": 4
    },
    "t/t*=1.0": {
     "katsayi": 3.035,
     "n": 79,
-    "uyum_ll": 0.9241,
-    "uyum_tam": 0.962,
-    "gecen_kaybi": 3,
+    "uyum_ll": 0.9114,
+    "uyum_tam": 0.9494,
+    "gecen_kaybi": 4,
     "erken_ret_kotu": 4
    },
    "t/t*=2.0": {
     "katsayi": 3.061,
     "n": 79,
-    "uyum_ll": 0.9241,
-    "uyum_tam": 0.962,
-    "gecen_kaybi": 3,
+    "uyum_ll": 0.9114,
+    "uyum_tam": 0.9494,
+    "gecen_kaybi": 4,
     "erken_ret_kotu": 4
    }
   },
@@ -169,66 +169,66 @@
     "yol": "/arsiv/iddaa/1x2/yontem/shin",
     "dll": -0.0025,
     "ga": [
-     -0.00341,
-     -0.00161
+     -0.00343,
+     -0.00165
     ],
     "siralik_ll_gecti": true
    },
    {
     "dosya": "marj_lab.json",
     "yol": "/arsiv/iddaa/1x2/yontem/odds_ratio",
-    "dll": -0.00201,
+    "dll": -0.002,
     "ga": [
-     -0.00278,
-     -0.00126
+     -0.00276,
+     -0.00128
     ],
     "siralik_ll_gecti": true
    },
    {
     "dosya": "marj_lab.json",
     "yol": "/arsiv/iddaa/1x2/yontem/additive",
-    "dll": -0.00145,
+    "dll": -0.00146,
     "ga": [
-     -0.00206,
-     -0.00087
+     -0.00207,
+     -0.00091
     ],
     "siralik_ll_gecti": true
    },
    {
     "dosya": "marj_lab.json",
     "yol": "/arsiv/iddaa/au25/yontem/shin",
-    "dll": -0.00074,
+    "dll": -0.00065,
     "ga": [
-     -0.00127,
-     -0.00018
+     -0.00123,
+     -9e-05
     ],
     "siralik_ll_gecti": false
    },
    {
     "dosya": "marj_lab.json",
     "yol": "/arsiv/iddaa/au25/yontem/odds_ratio",
-    "dll": -0.0006,
+    "dll": -0.00054,
     "ga": [
-     -0.00094,
-     -0.00023
+     -0.00092,
+     -0.00018
     ],
-    "siralik_ll_gecti": true
+    "siralik_ll_gecti": false
    },
    {
     "dosya": "marj_lab.json",
     "yol": "/arsiv/iddaa/au25/yontem/additive",
-    "dll": -0.00074,
+    "dll": -0.00065,
     "ga": [
-     -0.00127,
-     -0.00018
+     -0.00123,
+     -9e-05
     ],
     "siralik_ll_gecti": false
    }
   ]
  },
  "koruyucu_tekrar": {
-  "n": 28,
-  "uyum": 0.9643,
+  "n": 30,
+  "uyum": 0.9667,
   "degisiklikler": [
    {
     "tarih": "2026-10-25",
@@ -724,6 +724,40 @@
     "son_ort": -0.0011,
     "son_ust": 0.0149,
     "uyum": true
+   },
+   {
+    "tarih": "2026-12-26",
+    "fark": [
+     "canli_platt"
+    ],
+    "koruyucu": "izleniyor",
+    "olcut": "ham",
+    "n_once": 2468,
+    "gun": 4,
+    "n_sonra": 374,
+    "siralik": "devam",
+    "siralik_gun": null,
+    "koruyucu_400_gun": null,
+    "son_ort": -0.0059,
+    "son_ust": null,
+    "uyum": true
+   },
+   {
+    "tarih": "2026-12-27",
+    "fark": [
+     "canli_platt"
+    ],
+    "koruyucu": "izleniyor",
+    "olcut": "ham",
+    "n_once": 2174,
+    "gun": 3,
+    "n_sonra": 160,
+    "siralik": "devam",
+    "siralik_gun": null,
+    "koruyucu_400_gun": null,
+    "son_ort": -0.0074,
+    "son_ust": null,
+    "uyum": true
    }
   ],
   "not": "birim = gün; önce dönemi sabit (14 gün), α 0,025 + 0,025 birleşim; eşdeğerlik marjı 0,01 Brier (koruyucu eşiğiyle aynı)."
@@ -734,5 +768,5 @@
   "gecti": true
  },
  "uretime_etki": "yok (gölge; eski kapı karar verir)",
- "sure_sn": 1.9
+ "sure_sn": 2.1
 }
