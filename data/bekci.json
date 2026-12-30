@@ -1,20 +1,20 @@
 {
- "zaman": "2026-12-30T21:08Z",
+ "zaman": "2026-12-30T22:30Z",
  "deneme": false,
  "isler": [
   {
    "is": "Futbol motoru",
-   "son_basari_saat": 0.57,
+   "son_basari_saat": 1.04,
    "calisan": 0,
-   "durum": "sağlık sorunu (bir kez tetiklendi, bekleniyor)",
+   "durum": "sağlık sorunu → yeniden tetiklendi",
    "saglik": [
-    "bayat dosya: data/predlog.json (15.57 sa > 12.0 sa)"
+    "bayat dosya: data/predlog.json (16.93 sa > 12.0 sa)"
    ]
   },
   {
    "is": "Canlı kayıt",
-   "son_basari_saat": 0.18,
-   "calisan": 2,
+   "son_basari_saat": 0.26,
+   "calisan": 1,
    "durum": "sağlıklı"
   },
   {
@@ -27,25 +27,41 @@
   },
   {
    "is": "Otonom ekip",
-   "son_basari_saat": 10.49,
+   "son_basari_saat": 1.18,
    "calisan": 0,
    "durum": "sağlıklı"
   },
   {
    "is": "Otomatik laboratuvar",
-   "son_basari_saat": 11.32,
+   "son_basari_saat": 12.68,
    "calisan": 0,
    "durum": "sağlıklı"
   },
   {
    "is": "Sürekli deney",
-   "son_basari_saat": 0.75,
+   "son_basari_saat": 2.1,
    "calisan": 0,
    "durum": "sağlıklı"
   }
  ],
- "eylem": [],
+ "eylem": [
+  {
+   "is": "Futbol motoru",
+   "eylem": "sağlık kaydında sorun → bir kez yeniden tetiklendi",
+   "neden": [
+    "bayat dosya: data/predlog.json (16.93 sa > 12.0 sa)"
+   ]
+  }
+ ],
  "gecmis": [
+  {
+   "zaman": "2026-12-30T22:30Z",
+   "is": "Futbol motoru",
+   "eylem": "sağlık kaydında sorun → bir kez yeniden tetiklendi",
+   "neden": [
+    "bayat dosya: data/predlog.json (16.93 sa > 12.0 sa)"
+   ]
+  },
   {
    "zaman": "2026-12-30T20:27Z",
    "is": "Futbol motoru",
@@ -243,17 +259,12 @@
    "zaman": "2026-12-26T23:47Z",
    "is": "Futbol motoru",
    "eylem": "2.84 saattir başarı yok → yeniden başlatıldı"
-  },
-  {
-   "zaman": "2026-12-26T19:03Z",
-   "is": "Futbol motoru",
-   "eylem": "2.61 saattir başarı yok → yeniden başlatıldı"
   }
  ],
  "saglik_tetik": {
   "update.yml": {
-   "imza": "bayat dosya: data/predlog.json (14.88 sa > 12.0 sa)",
-   "zaman": "2026-12-30T20:27Z"
+   "imza": "bayat dosya: data/predlog.json (16.93 sa > 12.0 sa)",
+   "zaman": "2026-12-30T22:30Z"
   }
  }
 }
