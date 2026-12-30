@@ -1,19 +1,19 @@
 {
- "zaman": "2026-12-30T18:23Z",
+ "zaman": "2026-12-30T20:27Z",
  "deneme": false,
  "isler": [
   {
    "is": "Futbol motoru",
-   "son_basari_saat": 0.42,
+   "son_basari_saat": 2.48,
    "calisan": 0,
-   "durum": "sağlık sorunu (bir kez tetiklendi, bekleniyor)",
+   "durum": "sağlık sorunu → yeniden tetiklendi",
    "saglik": [
-    "bayat dosya: data/predlog.json (12.82 sa > 12.0 sa)"
+    "bayat dosya: data/predlog.json (14.88 sa > 12.0 sa)"
    ]
   },
   {
    "is": "Canlı kayıt",
-   "son_basari_saat": 0.4,
+   "son_basari_saat": 0.34,
    "calisan": 1,
    "durum": "sağlıklı"
   },
@@ -27,25 +27,41 @@
   },
   {
    "is": "Otonom ekip",
-   "son_basari_saat": 7.74,
+   "son_basari_saat": 9.8,
    "calisan": 0,
    "durum": "sağlıklı"
   },
   {
    "is": "Otomatik laboratuvar",
-   "son_basari_saat": 8.57,
+   "son_basari_saat": 10.63,
    "calisan": 0,
    "durum": "sağlıklı"
   },
   {
    "is": "Sürekli deney",
-   "son_basari_saat": 6.23,
+   "son_basari_saat": 0.06,
    "calisan": 0,
    "durum": "sağlıklı"
   }
  ],
- "eylem": [],
+ "eylem": [
+  {
+   "is": "Futbol motoru",
+   "eylem": "sağlık kaydında sorun → bir kez yeniden tetiklendi",
+   "neden": [
+    "bayat dosya: data/predlog.json (14.88 sa > 12.0 sa)"
+   ]
+  }
+ ],
  "gecmis": [
+  {
+   "zaman": "2026-12-30T20:27Z",
+   "is": "Futbol motoru",
+   "eylem": "sağlık kaydında sorun → bir kez yeniden tetiklendi",
+   "neden": [
+    "bayat dosya: data/predlog.json (14.88 sa > 12.0 sa)"
+   ]
+  },
   {
    "zaman": "2026-12-30T17:54Z",
    "is": "Futbol motoru",
@@ -240,12 +256,12 @@
    "zaman": "2026-12-26T19:03Z",
    "is": "Futbol motoru",
    "eylem": "2.61 saattir başarı yok → yeniden başlatıldı"
-  },
-  {
-   "zaman": "2026-12-26T16:19Z",
-   "is": "Sürekli deney",
-   "eylem": "8.67 saattir başarı yok → yeniden başlatıldı"
   }
  ],
- "saglik_tetik": {}
+ "saglik_tetik": {
+  "update.yml": {
+   "imza": "bayat dosya: data/predlog.json (14.88 sa > 12.0 sa)",
+   "zaman": "2026-12-30T20:27Z"
+  }
+ }
 }
